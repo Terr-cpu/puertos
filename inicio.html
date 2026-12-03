@@ -141,6 +141,12 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .ci-ok,.ci-no{display:block;width:100%;font:700 .9rem 'Sora',system-ui,sans-serif;border:none;border-radius:14px;padding:.85rem;cursor:pointer}
 .ci-ok{background:var(--blue);color:#fff}
 .ci-no{background:none;color:var(--label3);margin-top:.35rem;font-weight:600}
+.acceso-cuadrante{display:flex;align-items:center;gap:.8rem;margin-top:.65rem;padding:.85rem 1rem;border-radius:var(--r-lg);text-decoration:none;color:#fff;background:linear-gradient(135deg,#0a1628,#0f3060);box-shadow:var(--shadow-md)}
+.acceso-cuadrante .ico{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.acceso-cuadrante b{display:block;font-size:.9rem;font-weight:700}
+.acceso-cuadrante small{display:block;font-size:.7rem;color:rgba(255,255,255,.65);margin-top:.12rem;line-height:1.35}
+.acceso-cuadrante .flecha{margin-left:auto;font-size:1.1rem;color:#c9a84c}
+.acceso-cuadrante:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -169,6 +175,11 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
       <span><b data-t="dispo">Mi disponibilidad</b><small data-t="dispoSub">Qué días y horas puedo</small></span>
     </a>
   </div>
+  <a class="acceso-cuadrante" href="cuadrante.html">
+    <span class="ico">📅</span>
+    <span><b data-t="verCuadrante">Ver el cuadrante del mes</b><small data-t="verCuadranteSub">Todos los turnos, quién va y dónde faltan voluntarios</small></span>
+    <span class="flecha">→</span>
+  </a>
 
   <div class="sec">
     <div class="sec-t" data-t="proximo">Tu próximo turno</div>
@@ -212,6 +223,7 @@ I18N.textos({
     baja: 'Comunicar una baja', bajaSub: 'No puedo ir a un turno',
     apuntarme: 'Apuntarme a turnos', apuntarmeSub: 'Ver dónde faltan voluntarios',
     dispo: 'Mi disponibilidad', dispoSub: 'Qué días y horas puedo',
+    verCuadrante: 'Ver el cuadrante del mes', verCuadranteSub: 'Todos los turnos, quién va y dónde faltan voluntarios',
     misTurnos: 'Mis próximos turnos', cargando: 'Cargando…', miCuenta: 'Mi cuenta',
     clave: 'Contraseña', cambiar: 'Cambiar', claveNueva: 'Contraseña nueva (mín. 8)', repitela: 'Repítela',
     guardarClave: 'Guardar contraseña', sesion: 'Sesión', salir: 'Cerrar sesión',
@@ -229,6 +241,7 @@ I18N.textos({
     baja: 'Report an absence', bajaSub: 'I can’t make a shift',
     apuntarme: 'Sign up for shifts', apuntarmeSub: 'See where volunteers are needed',
     dispo: 'My availability', dispoSub: 'Days and times I can do',
+    verCuadrante: 'See the monthly rota', verCuadranteSub: 'All shifts, who is going and where volunteers are needed',
     misTurnos: 'My upcoming shifts', cargando: 'Loading…', miCuenta: 'My account',
     clave: 'Password', cambiar: 'Change', claveNueva: 'New password (min. 8)', repitela: 'Repeat it',
     guardarClave: 'Save password', sesion: 'Session', salir: 'Sign out',

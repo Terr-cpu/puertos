@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cuadrante · Predicación Puerto de Sevilla</title>
+<!-- Vista previa al compartir el enlace (WhatsApp, Telegram…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Predicación Puerto de Sevilla">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://asispuerto.org/cuadrante.html">
+<meta property="og:title" content="Cuadrante · Predicación Puerto de Sevilla">
+<meta property="og:description" content="Marca tu disponibilidad, consulta tus turnos y apúntate donde falten voluntarios.">
+<meta property="og:image" content="https://asispuerto.org/icons/og-imagen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Predicación Puerto de Sevilla · Voluntarios">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1628">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="idioma.js"></script>
+<style>
+:root{
+  --bg:#f2f2f7;--surface:#fff;--surface2:#f5f7fa;
+  --navy:#0a1628;--blue:#0071e3;--blue-soft:#ddeeff;
+  --amber:#e07b00;--amber-soft:#fff3e0;
+  --gold:#c9a84c;--green:#34c759;--green-dark:#1a9648;--green-soft:#e6f7ed;
+  --red:#ff3b30;--red-dark:#c0392b;--red-soft:#fff0ef;
+  --purple:#7c3aed;--purple-soft:#f0e9ff;
+  --label1:#1c1c1e;--label2:#48484a;--label3:#8e8e93;--label4:#c7c7cc;
+  --sep:rgba(60,60,67,.12);
+  --shadow-sm:0 1px 4px rgba(0,0,0,.07);--shadow-md:0 4px 20px rgba(0,0,0,.09);--shadow-lg:0 12px 40px rgba(0,0,0,.14);
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparent 42%),radial-gradient(circle at 88% 72%,rgba(201,168,76,.13),transparent 40%),radial-gradient(circle at 50% 100%,rgba(124,58,237,.06),transparent 45%) #f2f2f7;background-attachment:fixed;font-family:'Sora',system-ui,sans-serif;color:var(--label1);min-height:100vh;padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(160deg,#0a1628 0%,#0d2346 60%,#0f3060 100%);padding:2rem 1.5rem 4.6rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 100%,rgba(0,113,227,.18) 0%,transparent 70%)}
+.hero-inner{position:relative}
+.hero-icon{width:46px;height:46px;margin:0 auto .65rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.hero h1{font-size:clamp(1.15rem,4vw,1.55rem);font-weight:700;color:#fff;letter-spacing:-.02em}
+.hero p{color:rgba(255,255,255,.4);font-size:.67rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:.28rem}
+.hero-line{width:22px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:.65rem auto 0;border-radius:2px}
+.wrap{max-width:560px;margin:-3rem auto 0;padding:0 16px;position:relative}
+.acciones{display:grid;grid-template-columns:1fr;gap:.65rem}
+@media(min-width:520px){.acciones{grid-template-columns:repeat(3,1fr)}}
+.accion{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-md);padding:1rem 1.05rem;text-decoration:none;color:var(--label1);transition:transform .12s}
+@media(min-width:520px){.accion{flex-direction:column;align-items:flex-start;gap:.55rem}}
+.accion:active{transform:scale(.98)}
+.accion .ico{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.accion b{display:block;font-size:.88rem;font-weight:700}
+.accion small{display:block;font-size:.7rem;color:var(--label3);margin-top:.12rem;line-height:1.35}
+.sec{margin-top:1.5rem}
+.sec-t{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--label3);margin:0 .2rem .6rem}
+.card{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-md);overflow:hidden}
+.turno{display:flex;gap:.85rem;padding:.9rem 1rem;border-top:1px solid var(--sep)}
+.turno:first-child{border-top:none}
+.turno .fecha{width:50px;flex-shrink:0;text-align:center;border-radius:12px;padding:.4rem 0;background:var(--blue-soft);color:var(--blue)}
+.turno .fecha .d{font-size:1.15rem;font-weight:800;line-height:1.1}
+.turno .fecha .m{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.turno .info{flex:1;min-width:0}
+.turno .hora{font-size:.92rem;font-weight:700}
+.turno .dia{font-size:.72rem;color:var(--label3);margin-top:.1rem}
+.turno .eq{font-size:.72rem;color:var(--label2);margin-top:.35rem;line-height:1.45}
+.est{display:inline-block;font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:6px;margin-left:.35rem;vertical-align:middle}
+.est.conf{background:var(--green-soft);color:var(--green-dark)}
+.est.apunte{background:var(--purple-soft);color:var(--purple)}
+.est.baja{background:var(--red-soft);color:var(--red-dark)}
+.est.anulado{background:var(--surface2);color:var(--label3)}
+.turno.apagado .hora,.turno.apagado .fecha{opacity:.5}
+.vacio{padding:1.4rem 1rem;text-align:center;font-size:.8rem;color:var(--label3);line-height:1.55}
+.vacio a{color:var(--blue);font-weight:600;text-decoration:none}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.85rem 1rem;border-top:1px solid var(--sep);font-size:.84rem}
+.fila:first-child{border-top:none}
+.fila button{font:600 .76rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:var(--surface2);color:var(--label1);border-radius:9px;padding:.4rem .8rem;cursor:pointer}
+.fila button.rojo{color:var(--red-dark)}
+#form-clave{display:none;padding:0 1rem 1rem}
+#form-clave input{width:100%;font:500 .9rem 'Sora',system-ui,sans-serif;padding:.7rem .85rem;border:1.5px solid var(--sep);border-radius:var(--r-sm);background:var(--surface2);margin-top:.5rem;outline:none}
+#form-clave input:focus{border-color:var(--blue);background:#fff}
+#form-clave .btn{width:100%;margin-top:.7rem;font:700 .85rem 'Sora',system-ui,sans-serif;padding:.75rem;border:none;border-radius:var(--r-md);background:var(--navy);color:#fff;cursor:pointer}
+.msg{font-size:.76rem;margin-top:.55rem;line-height:1.45}
+.msg.err{color:var(--red-dark)}.msg.ok{color:var(--green-dark)}
+.pie{text-align:center;font-size:.7rem;color:var(--label3);margin-top:1.6rem;line-height:1.6}
+.spinner{width:24px;height:24px;border:3px solid var(--sep);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto .6rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Panel ampliado ── */
+#banda-admin{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#c9a84c;color:#0a1628;padding:.5rem 1rem;font:700 .76rem 'Sora',system-ui,sans-serif}
+#banda-admin a{color:#0a1628;background:rgba(255,255,255,.55);border-radius:8px;padding:.25rem .65rem;text-decoration:none;white-space:nowrap}
+.prox.lleno{padding:1.1rem 1.15rem 1rem;border-left:4px solid var(--blue)}
+.prox-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.prox-cuando{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);padding:.22rem .6rem;border-radius:999px}
+.prox-cuando.ya{background:var(--navy);color:#fff}
+.prox-top .est{margin-left:0}
+.prox-hora{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;margin-top:.55rem;line-height:1.1}
+.prox-fecha{font-size:.8rem;color:var(--label2);margin-top:.2rem}
+.prox-comp{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.75rem}
+.chip{font-size:.72rem;font-weight:600;background:var(--surface2);border:1px solid var(--sep);border-radius:999px;padding:.18rem .6rem}
+.chip.vacio-c{color:var(--label3);font-weight:500}
+.prox-linea{font-size:.74rem;color:var(--label2);margin-top:.45rem}
+.aviso{font-size:.72rem;font-weight:600;border-radius:10px;padding:.45rem .65rem;margin-top:.5rem;line-height:1.4}
+.aviso.rojo{background:var(--red-soft);color:var(--red-dark)}
+.aviso.ambar{background:var(--amber-soft);color:#9a5500}
+.prox-btns{display:flex;gap:.45rem;margin-top:.9rem;flex-wrap:wrap}
+.prox-btns button,.prox-btns a{flex:1;min-width:140px;text-align:center;font:700 .78rem 'Sora',system-ui,sans-serif;padding:.65rem .8rem;border-radius:12px;cursor:pointer;text-decoration:none}
+.prox-btns button{background:var(--navy);color:#fff;border:none}
+.prox-btns a{background:var(--surface2);color:var(--red-dark);border:1px solid var(--sep)}
+.mini-cal{margin-top:.5rem;font:600 .68rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:var(--surface2);color:var(--label2);border-radius:8px;padding:.28rem .6rem;cursor:pointer}
+.sec-sub{font-size:.72rem;color:var(--label3);margin:-.35rem .2rem .6rem}
+.nec{display:flex;align-items:center;gap:.7rem;padding:.75rem 1rem;border-top:1px solid var(--sep);text-decoration:none;color:inherit}
+.nec:first-child{border-top:none}
+.nec:active{background:var(--surface2)}
+.nec-f{width:62px;flex-shrink:0;font-size:.68rem;font-weight:700;color:var(--label2);line-height:1.25}
+.nec-i{flex:1;min-width:0}
+.nec-i b{display:block;font-size:.86rem}
+.nec-i small{display:block;font-size:.68rem;color:var(--label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nec-p{font-size:.64rem;font-weight:800;background:var(--amber-soft);color:#9a5500;border-radius:999px;padding:.15rem .5rem;white-space:nowrap}
+.nec-p.rojo{background:var(--red-soft);color:var(--red-dark)}
+.nec-b{font-size:.72rem;font-weight:700;color:var(--green-dark);white-space:nowrap}
+@media(max-width:420px){.nec-b{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.kpi{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:.85rem .8rem;text-align:center}
+.kpi b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:var(--navy);line-height:1.1}
+.kpi b.peq{font-size:.92rem;line-height:1.75rem}
+.kpi span{display:block;font-size:.64rem;color:var(--label3);margin-top:.2rem;line-height:1.3}
+#cal-ios{position:fixed;inset:0;z-index:1000;background:rgba(10,22,40,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:560px){#cal-ios{align-items:center}}
+.ci-caja{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:1.4rem 1.3rem 1.1rem;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow-y:auto}
+.ci-ico{width:52px;height:52px;border-radius:16px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto .7rem}
+.ci-caja h3{font-size:1.08rem;font-weight:800;text-align:center;letter-spacing:-.02em}
+.ci-turno{text-align:center;font-size:.8rem;color:var(--label2);margin-top:.25rem}
+.ci-caja ol{margin:1rem 0 0;padding:0;list-style:none;counter-reset:p}
+.ci-caja li{counter-increment:p;position:relative;padding:.1rem 0 .85rem 2.3rem;font-size:.84rem;line-height:1.5;color:var(--label1)}
+.ci-caja li::before{content:counter(p);position:absolute;left:0;top:0;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.ci-nota{font-size:.72rem;color:var(--label3);text-align:center;margin-bottom:.9rem}
+.ci-ok,.ci-no{display:block;width:100%;font:700 .9rem 'Sora',system-ui,sans-serif;border:none;border-radius:14px;padding:.85rem;cursor:pointer}
+.ci-ok{background:var(--blue);color:#fff}
+.ci-no{background:none;color:var(--label3);margin-top:.35rem;font-weight:600}
+.acceso-cuadrante{display:flex;align-items:center;gap:.8rem;margin-top:.65rem;padding:.85rem 1rem;border-radius:var(--r-lg);text-decoration:none;color:#fff;background:linear-gradient(135deg,#0a1628,#0f3060);box-shadow:var(--shadow-md)}
+.acceso-cuadrante .ico{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.acceso-cuadrante b{display:block;font-size:.9rem;font-weight:700}
+.acceso-cuadrante small{display:block;font-size:.7rem;color:rgba(255,255,255,.65);margin-top:.12rem;line-height:1.35}
+.acceso-cuadrante .flecha{margin-left:auto;font-size:1.1rem;color:#c9a84c}
+.acceso-cuadrante:active{transform:scale(.98)}
+
+/* ── Cuadrante del voluntario ── */
+.cq-mes-nav{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.9rem}
+.cq-mes-nav b{color:#fff;font-size:1rem;font-weight:700;min-width:150px}
+.cq-mes-nav button{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;cursor:pointer}
+.cq-mes-nav button:disabled{opacity:.3;cursor:default}
+.cq-resumen{padding:1rem 1.1rem}
+.cq-res-t{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--label3);margin-bottom:.55rem}
+.cq-mios{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.2rem}
+.cq-mio{flex-shrink:0;display:flex;flex-direction:column;gap:.1rem;padding:.5rem .7rem;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;min-width:96px}
+.cq-mio b{font-size:.8rem}.cq-mio span{font-size:.68rem;opacity:.75}
+.cq-mio.cq-pasado{background:var(--surface2);color:var(--label3)}
+.cq-res-vacio{font-size:.82rem;color:var(--label2)}
+.cq-res-pie{font-size:.72rem;color:var(--label3);margin-top:.7rem}
+.cq-res-prep{font-size:.72rem;color:#9a5500;background:var(--amber-soft);border-radius:10px;padding:.45rem .6rem;margin-top:.55rem}
+.cq-prep-ico{font-size:1.8rem;margin-bottom:.4rem}
+.cq-filtros{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 .3rem}
+.cq-filtros button{font:600 .76rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:rgba(255,255,255,.7);color:var(--label2);border-radius:999px;padding:.42rem .85rem;cursor:pointer}
+.cq-filtros button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cq-filtros .cq-imprimir{margin-left:auto}
+.cq-dia{margin-top:1rem;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:.9rem 1rem;scroll-margin-top:12px}
+.cq-dia.cq-es-hoy{box-shadow:0 0 0 2px var(--blue),var(--shadow-sm)}
+.cq-dia.cq-pasado{opacity:.55}
+.cq-dia-h{display:flex;align-items:center;gap:.5rem}
+.cq-dia-h b{font-size:.92rem}
+.cq-marca{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:.15rem .5rem;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.cq-marca.hoy{background:var(--blue);color:#fff}
+.cq-barcos{font-size:.74rem;color:var(--label2);margin-top:.25rem}
+.cq-turno{margin-top:.65rem;padding:.65rem .75rem;border-radius:14px;background:var(--surface2);border-left:4px solid var(--label4)}
+.cq-turno.cq-mio-t{background:#fbf5e6;border-left-color:var(--gold)}
+.cq-turno.cq-anulado{opacity:.6}
+.cq-turno-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.cq-hora{font-size:.88rem;font-weight:700}
+.cq-est{font-size:.62rem;font-weight:800;padding:.15rem .5rem;border-radius:999px;white-space:nowrap}
+.cq-est.cq-verde{background:var(--green-soft);color:var(--green-dark)}
+.cq-est.cq-ambar{background:var(--amber-soft);color:#9a5500}
+.cq-est.cq-rojo{background:var(--red-soft);color:var(--red-dark)}
+.cq-est.cq-gris{background:#e5e5ea;color:var(--label3)}
+.cq-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.cq-chip{font-size:.74rem;font-weight:600;background:#fff;border:1px solid var(--sep);border-radius:999px;padding:.18rem .6rem}
+.cq-chip.cq-yo{background:var(--gold);border-color:var(--gold);color:#0a1628}
+.cq-chip i{font-style:normal;font-weight:500;opacity:.75}
+.cq-apuntate{display:inline-block;margin-top:.5rem;font:700 .74rem 'Sora',system-ui,sans-serif;color:#fff;background:var(--green-dark);border-radius:10px;padding:.38rem .75rem;text-decoration:none}
+.cq-est.cq-azul{background:var(--blue-soft);color:var(--blue)}
+.cq-chip.cq-pend{background:transparent;border:1.5px dashed var(--blue);color:var(--blue)}
+.cq-chip.cq-pend.cq-yo{background:#fbf0cf;border-color:var(--gold);color:#0a1628}
+.cq-nota{margin-top:.5rem;font-size:.74rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.45rem .6rem}
+.cq-nota.suave{background:none;padding:0;color:var(--blue)}
+.cq-mio em{font-style:normal;font-size:.62rem;font-weight:700;color:#ffd86b;margin-top:.1rem}
+@media print{
+  body{background:#fff}
+  .hero{padding:1rem;background:#0a1628;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cq-mes-nav button,.cq-filtros,.auth-barra,.idioma-sel,.cq-apuntate,.pie,.cq-resumen{display:none!important}
+  .wrap{margin-top:0;max-width:none}
+  .cq-dia{break-inside:avoid;box-shadow:none;border:1px solid #ddd;backdrop-filter:none;opacity:1!important}
+}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-icon">📅</div>
+    <h1 data-t="titulo">Cuadrante</h1>
+    <p data-t="sub">Predicación Puerto de Sevilla · Turnos</p>
+    <div class="hero-line"></div>
+    <div class="cq-mes-nav">
+      <button type="button" id="mes-ant" aria-label="Mes anterior">‹</button>
+      <b id="mes-txt">…</b>
+      <button type="button" id="mes-sig" aria-label="Mes siguiente">›</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cq-resumen" id="resumen"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></section>
+  <div class="cq-filtros" id="filtros" hidden>
+    <button type="button" data-f="todo" class="on" data-t="fTodo">Todo el mes</button>
+    <button type="button" data-f="mios" data-t="fMios">Mis turnos</button>
+    <button type="button" data-f="faltan" data-t="fFaltan">Faltan voluntarios</button>
+    <button type="button" class="cq-imprimir" onclick="window.print()" data-t="imprimir">🖨️ Imprimir</button>
+  </div>
+  <div id="dias"></div>
+  <p class="pie" data-t-html="pie">💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.</p>
+</main>
+<script>
+I18N.textos({
+  es: {
+    _titulo: 'Cuadrante · Predicación Puerto de Sevilla',
+    titulo: 'Cuadrante', sub: 'Predicación Puerto de Sevilla · Turnos', cargando: 'Cargando…',
+    fTodo: 'Todo el mes', fMios: 'Mis turnos', fFaltan: 'Faltan voluntarios', imprimir: '🖨️ Imprimir',
+    pie: '💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.',
+    tusTurnos: 'Tus turnos este mes', ningunoTuyo: 'Este mes no tienes turnos asignados.',
+    resumenMes: '{d} días con turno · {t} turnos · {f} con voluntarios por cubrir',
+    preparando: 'El cuadrante de {mes} todavía se está preparando.', preparandoSub: 'Cuando esté listo aparecerá aquí.',
+    preparandoParte: '{n} días de este mes aún se están preparando y no aparecen.',
+    hoy: 'Hoy', manana: 'Mañana', tu: 'tú', faltaUno: 'Falta 1 voluntario', faltanN: 'Faltan {n} voluntarios',
+    sinNadie: 'Sin voluntarios todavía', completo: 'Completo', anulado: 'Anulado', apuntate: 'Apúntate',
+    nadaFiltro: 'No hay turnos con este filtro.', errCarga: 'No se ha podido cargar el cuadrante ({e}).', reintentar: 'Reintentar',
+    llave: '🔑 lleva llave', barcos: 'Barcos',
+    faltaConf: '⏳ Falta la confirmación', pendienteChip: 'Apuntado: falta la confirmación',
+    notaUno: 'Se ha apuntado 1 voluntario, pero <b>falta la confirmación</b> del hermano responsable.',
+    notaVarios: 'Se han apuntado {n} voluntarios, pero <b>falta la confirmación</b> del hermano responsable.',
+    notaAlgunos: '⏳ Pendiente de confirmar: {nombres}.', pendienteTu: 'pendiente de confirmar',
+  },
+  en: {
+    _titulo: 'Rota · Seville Port Witnessing',
+    titulo: 'Rota', sub: 'Seville Port Witnessing · Shifts', cargando: 'Loading…',
+    fTodo: 'Whole month', fMios: 'My shifts', fFaltan: 'Volunteers needed', imprimir: '🖨️ Print',
+    pie: '💬 For any questions, you can contact<br>brother Manuel Fernández.',
+    tusTurnos: 'Your shifts this month', ningunoTuyo: 'You have no shifts this month.',
+    resumenMes: '{d} days with shifts · {t} shifts · {f} still need volunteers',
+    preparando: 'The {mes} rota is still being prepared.', preparandoSub: 'It will appear here when it is ready.',
+    preparandoParte: '{n} days this month are still being prepared and are not shown.',
+    hoy: 'Today', manana: 'Tomorrow', tu: 'you', faltaUno: '1 more volunteer needed', faltanN: '{n} more volunteers needed',
+    sinNadie: 'No volunteers yet', completo: 'Complete', anulado: 'Cancelled', apuntate: 'Sign up',
+    nadaFiltro: 'No shifts with this filter.', errCarga: 'The rota could not be loaded ({e}).', reintentar: 'Try again',
+    llave: '🔑 key holder', barcos: 'Ships',
+    faltaConf: '⏳ Awaiting confirmation', pendienteChip: 'Signed up: awaiting confirmation',
+    notaUno: '1 volunteer has signed up, but the brother in charge <b>still has to confirm</b> the shift.',
+    notaVarios: '{n} volunteers have signed up, but the brother in charge <b>still has to confirm</b> the shift.',
+    notaAlgunos: '⏳ Awaiting confirmation: {nombres}.', pendienteTu: 'awaiting confirmation',
+  },
+});
+I18N.selector(document.getElementById('hero'));
+const MIN_EQ = 3;
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const titulo = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+const hoyMadrid = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const sumaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+async function sbGet(t, p) {
+  const r = await fetch(Auth.URL + '/rest/v1/' + t + (p ? '?' + p : ''), { headers: Auth.cabeceras() });
+  if (!r.ok) throw new Error('Error ' + r.status + ' en ' + t);
+  return r.json();
+}
+
+let YO = null, MES = hoyMadrid().slice(0, 7), FILTRO = 'todo', DATOS = null;
+const CACHE = new Map();   // mes → datos ya cargados
+
+/**
+ * El cuadrante de un mes, con el mismo criterio que el resto de la app: equipo confirmado
+ * − bajas activas + apuntados (baja + apunte = vuelve). Los días que el responsable tiene
+ * ocultos mientras los prepara ("ocultoVol") no se enseñan.
+ */
+async function cargarMes(mes) {
+  if (CACHE.has(mes)) return CACHE.get(mes);
+  const ini = mes + '-01', fin = sumaDias(sumaDias(ini, 32).slice(0, 7) + '-01', -1);
+  const q = 'fecha=gte.' + ini + '&fecha=lte.' + fin;
+  const [hist, refs, bajas, anul, cal] = await Promise.all([
+    sbGet('v_historial', q + '&select=fecha,rango,nombre,voluntario_id,tiene_llave'),
+    sbGet('v_refuerzos', q + '&es_dia_completo=eq.false&select=fecha,rango,nombre,voluntario_id,tiene_llave'),
+    sbGet('v_bajas_activas', q + '&select=fecha,rango,voluntario_id'),
+    sbGet('turnos_no_realizados', q + '&select=fecha,rango').catch(() => []),
+    sbGet('v_calendario', q + '&activo=eq.true&select=fecha,navieras'),
+  ]);
+  const k = (f, r) => f + '|' + r;
+  const conBaja = new Set(bajas.map(b => k(b.fecha, b.rango) + '|' + b.voluntario_id));
+  const apuntado = new Set(refs.map(r => k(r.fecha, r.rango) + '|' + r.voluntario_id));
+  const anulados = new Set(anul.map(a => k(a.fecha, a.rango)));
+  const dias = new Map(), ocultos = new Set();
+  cal.forEach(c => {
+    const navs = Array.isArray(c.navieras) ? c.navieras.map(String) : [];
+    if (navs.includes('ocultoVol')) { ocultos.add(c.fecha); return; }
+    dias.set(c.fecha, { fecha: c.fecha, barcos: navs.filter(n => !/^(turno:|opt:|info:|muelle:)/.test(n)), turnos: new Map() });
+    navs.filter(n => n.startsWith('turno:')).forEach(n => dias.get(c.fecha).turnos.set(n.slice(6), { rango: n.slice(6), van: [] }));
+  });
+  const turno = (f, r) => {
+    const d = dias.get(f); if (!d) return null;   // día oculto o sin activar: no se enseña
+    if (!d.turnos.has(r)) d.turnos.set(r, { rango: r, van: [] });
+    return d.turnos.get(r);
+  };
+  hist.forEach(h => {
+    const t = turno(h.fecha, h.rango); if (!t) return;
+    const id = k(h.fecha, h.rango) + '|' + h.voluntario_id;
+    if (!conBaja.has(id) || apuntado.has(id)) t.van.push(h);
+  });
+  refs.forEach(r => {
+    const t = turno(r.fecha, r.rango); if (!t) return;
+    // Apuntado por su cuenta y aún sin confirmar por el responsable (no está en el cuadrante confirmado)
+    if (!t.van.some(v => v.voluntario_id === r.voluntario_id)) t.van.push({ ...r, pendiente: true });
+  });
+  const lista = [...dias.values()].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => ({
+    ...d,
+    turnos: [...d.turnos.values()].sort((a, b) => a.rango.localeCompare(b.rango))
+      .map(t => ({ ...t, anulado: anulados.has(k(d.fecha, t.rango)) })),
+  })).filter(d => d.turnos.length);
+  const datos = { mes, dias: lista, ocultos: ocultos.size };
+  CACHE.set(mes, datos);
+  return datos;
+}
+
+const me = () => YO?.voluntario?.id;
+const esMio = t => t.van.some(v => v.voluntario_id === me());
+const miPendiente = t => t.van.some(v => v.voluntario_id === me() && v.pendiente);
+
+function pintar() {
+  const T = I18N.t;
+  const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const nombreMes = fmtMes.format(new Date(MES + '-15T12:00:00Z'));
+  document.getElementById('mes-txt').textContent = mayus(nombreMes);
+  const res = document.getElementById('resumen'), cont = document.getElementById('dias'), fil = document.getElementById('filtros');
+  if (!DATOS) return;
+  if (DATOS.error) {
+    res.innerHTML = `<div class="vacio">${T('errCarga', { e: escH(DATOS.error) })}<br><a href="#" onclick="location.reload();return false">${T('reintentar')}</a></div>`;
+    cont.innerHTML = ''; fil.hidden = true; return;
+  }
+  const hoy = hoyMadrid(), manana = sumaDias(hoy, 1);
+  if (!DATOS.dias.length) {
+    res.innerHTML = `<div class="vacio"><div class="cq-prep-ico">🛠️</div><b>${T('preparando', { mes: nombreMes.split(' ')[0] })}</b><br>${T('preparandoSub')}</div>`;
+    cont.innerHTML = ''; fil.hidden = true; return;
+  }
+  fil.hidden = false;
+  fil.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === FILTRO));
+  // Resumen: mis turnos del mes y totales
+  const fmtCorto = new Intl.DateTimeFormat(I18N.locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  const mios = [];
+  let nTurnos = 0, nFaltan = 0;
+  DATOS.dias.forEach(d => d.turnos.forEach(t => {
+    if (t.anulado) return;
+    nTurnos++;
+    if (t.van.length < MIN_EQ && d.fecha >= hoy) nFaltan++;
+    if (esMio(t)) mios.push({ d, t });
+  }));
+  res.innerHTML = `
+    <div class="cq-res-t">${T('tusTurnos')}</div>
+    ${mios.length ? `<div class="cq-mios">${mios.map(({ d, t }) => `<a class="cq-mio ${d.fecha < hoy ? 'cq-pasado' : ''}" href="#d-${d.fecha}">
+        <b>${mayus(fmtCorto.format(new Date(d.fecha + 'T12:00:00Z'))).replace('.', '')}</b><span>${escH(rangoTxt(t.rango))}</span>${miPendiente(t) ? `<em>⏳ ${T('pendienteTu')}</em>` : ''}</a>`).join('')}</div>`
+      : `<div class="cq-res-vacio">${T('ningunoTuyo')}</div>`}
+    <div class="cq-res-pie">${T('resumenMes', { d: DATOS.dias.length, t: nTurnos, f: nFaltan })}</div>
+    ${DATOS.ocultos ? `<div class="cq-res-prep">🛠️ ${T('preparandoParte', { n: DATOS.ocultos })}</div>` : ''}`;
+  // Días
+  const fmtDia = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const filtrar = t => FILTRO === 'mios' ? esMio(t) : FILTRO === 'faltan' ? (!t.anulado && t.van.length < MIN_EQ) : true;
+  const dias = DATOS.dias.map(d => ({ ...d, turnos: d.turnos.filter(filtrar) }))
+    .filter(d => d.turnos.length && (FILTRO !== 'faltan' || d.fecha >= hoy));
+  if (!dias.length) { cont.innerHTML = `<div class="card"><div class="vacio">${T('nadaFiltro')}</div></div>`; return; }
+  cont.innerHTML = dias.map(d => {
+    const pasado = d.fecha < hoy;
+    const marca = d.fecha === hoy ? `<span class="cq-marca hoy">${T('hoy')}</span>` : d.fecha === manana ? `<span class="cq-marca">${T('manana')}</span>` : '';
+    const barcos = d.barcos.length ? `<div class="cq-barcos">🚢 ${d.barcos.map(escH).join(' · ')}</div>` : '';
+    return `<section class="cq-dia ${pasado ? 'cq-pasado' : ''} ${d.fecha === hoy ? 'cq-es-hoy' : ''}" id="d-${d.fecha}">
+      <div class="cq-dia-h"><b>${mayus(fmtDia.format(new Date(d.fecha + 'T12:00:00Z')))}</b>${marca}</div>
+      ${barcos}
+      ${d.turnos.map(t => filaTurno(t, d.fecha, pasado)).join('')}
+    </section>`;
+  }).join('');
+}
+
+const rangoTxt = r => I18N.idioma === 'en' ? r.replace(' a ', ' – ') : r;
+function filaTurno(t, fecha, pasado) {
+  const T = I18N.t;
+  const mio = esMio(t);
+  const faltan = MIN_EQ - t.van.length;
+  const pendientes = t.van.filter(v => v.pendiente), confirmados = t.van.filter(v => !v.pendiente);
+  let estado;
+  if (t.anulado) estado = `<span class="cq-est cq-gris">${T('anulado')}</span>`;
+  else if (!t.van.length) estado = `<span class="cq-est cq-rojo">${T('sinNadie')}</span>`;
+  else if (!confirmados.length) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`
+    + (faltan > 0 ? ` <span class="cq-est cq-ambar">${faltan === 1 ? T('faltaUno') : T('faltanN', { n: faltan })}</span>` : '');
+  else if (faltan > 0) estado = `<span class="cq-est cq-ambar">${faltan === 1 ? T('faltaUno') : T('faltanN', { n: faltan })}</span>`;
+  else estado = `<span class="cq-est cq-verde">✓ ${T('completo')}</span>`;
+  // Nota: turno solo con apuntados (sin nadie confirmado) o con algunos apuntados aún por confirmar
+  let nota = '';
+  if (!t.anulado && pendientes.length && !confirmados.length)
+    nota = `<div class="cq-nota">⏳ ${pendientes.length === 1 ? T('notaUno') : T('notaVarios', { n: pendientes.length })}</div>`;
+  else if (!t.anulado && pendientes.length)
+    nota = `<div class="cq-nota suave">${T('notaAlgunos', { nombres: pendientes.map(v => escH(titulo(v.nombre))).join(', ') })}</div>`;
+  const apuntate = !pasado && !t.anulado && faltan > 0 && !mio ? `<a class="cq-apuntate" href="sustituciones.html#oferta">✋ ${T('apuntate')}</a>` : '';
+  const nombres = t.van.map(v => {
+    const yo = v.voluntario_id === me();
+    const tit = [v.tiene_llave ? T('llave') : '', v.pendiente ? T('pendienteChip') : ''].filter(Boolean).join(' · ');
+    return `<span class="cq-chip ${yo ? 'cq-yo' : ''} ${v.pendiente ? 'cq-pend' : ''}" title="${tit}">${v.pendiente ? '⏳ ' : ''}${v.tiene_llave ? '🔑 ' : ''}${escH(titulo(v.nombre))}${yo ? ` <i>(${T('tu')})</i>` : ''}</span>`;
+  }).join('');
+  return `<div class="cq-turno ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
+    <div class="cq-turno-h"><span class="cq-hora">🕒 ${escH(rangoTxt(t.rango))}</span>${estado}</div>
+    ${nombres ? `<div class="cq-chips">${nombres}</div>` : ''}
+    ${nota}
+    ${apuntate}
+  </div>`;
+}
+
+// Meses: el actual y los dos siguientes (los anteriores no hacen falta)
+const MES_MIN = hoyMadrid().slice(0, 7), MES_MAX = sumaDias(sumaDias(MES_MIN + '-01', 65).slice(0, 7) + '-01', 0).slice(0, 7);
+async function irAMes(mes) {
+  MES = mes;
+  document.getElementById('mes-ant').disabled = MES <= MES_MIN;
+  document.getElementById('mes-sig').disabled = MES >= MES_MAX;
+  DATOS = null;
+  document.getElementById('resumen').innerHTML = `<div class="vacio"><div class="spinner"></div>${I18N.t('cargando')}</div>`;
+  document.getElementById('dias').innerHTML = '';
+  pintar();
+  try { DATOS = await cargarMes(mes); } catch (e) { DATOS = { error: e.message }; }
+  if (mes === MES) pintar();
+}
+document.getElementById('mes-ant').onclick = () => irAMes(sumaDias(MES + '-01', -1).slice(0, 7));
+document.getElementById('mes-sig').onclick = () => irAMes(sumaDias(MES + '-01', 32).slice(0, 7));
+document.getElementById('filtros').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  FILTRO = b.dataset.f; pintar();
+});
+I18N.alCambiar(pintar);
+
+(async function () {
+  YO = await Auth.requerir('voluntario');
+  Auth.barra(YO);
+  irAMes(MES);
+})();
+</script>
+</body>
+</html>
