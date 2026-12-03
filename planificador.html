@@ -7924,11 +7924,15 @@ async function abrirFicha(nombre, id) {
     const volQuery = sbGet('voluntarios', 'id=eq.' + id + '&select=id,nombre,tiene_llave,activo,creado_en,email,dispo_habilitada')
       .catch(() => sbGet('voluntarios', 'id=eq.' + id + '&select=id,nombre,tiene_llave,activo,creado_en,email'))
       .catch(() => sbGet('voluntarios', 'id=eq.' + id + '&select=id,nombre,tiene_llave,activo,creado_en'));
-    const [vol, disp, canc, anulR] = await Promise.all([
+    // Hermanos y formaciones (18_formaciones.sql): si aún no está, se queda en undefined y no se enseña
+    const gestionQ = sbGet('voluntarios', 'id=eq.' + id + '&select=gestiona_grupo').then(r => r[0] ? !!r[0].gestiona_grupo : undefined).catch(() => undefined);
+    const formQ = sbGet('formacion_asistentes', 'voluntario_id=eq.' + id + '&select=formaciones(fecha,tema)').catch(() => null);
+    const [vol, disp, canc, anulR, gestiona, formsV] = await Promise.all([
       volQuery,
       sbGet('disponibilidad', q + '&select=semana,dia,horario').catch(() => []),
       sbGet('actividad', q + '&tipo=eq.apunte_cancelado&select=id').catch(() => null),
       sbGet('turnos_no_realizados', 'origen=eq.anulado&select=fecha,rango').catch(() => []),
+      gestionQ, formQ,
     ]);
     const cuenta = new Map();
     baseS.asist.forEach(a => { if (a.fecha >= d60 && a.fecha < hoy) cuenta.set(a.id, (cuenta.get(a.id) || 0) + 1); });
@@ -7958,6 +7962,13 @@ async function abrirFicha(nombre, id) {
       ${v.dispo_habilitada === undefined ? '' : `<label style="display:flex;align-items:center;gap:.55rem;font-size:.76rem;font-weight:600;color:var(--label2);background:var(--surface2);border-radius:var(--r-sm);padding:.5rem .65rem;margin:-.4rem 0 .9rem;cursor:pointer" title="Tras marcarla la primera vez, su disponibilidad queda bloqueada. Actívalo para que pueda cambiarla una vez: al guardarla se vuelve a bloquear sola.">
         <input type="checkbox" ${v.dispo_habilitada ? 'checked' : ''} onchange="habilitarDispoVol('${v.id}', this)" style="width:16px;height:16px;accent-color:var(--navy)">
         🔓 Permitir que cambie su disponibilidad <span style="font-weight:400;color:var(--label3)">(se bloquea al guardarla)</span></label>`}
+      ${gestiona === undefined ? '' : `<label style="display:flex;align-items:center;gap:.55rem;font-size:.76rem;font-weight:600;color:var(--label2);background:var(--surface2);border-radius:var(--r-sm);padding:.5rem .65rem;margin:-.4rem 0 .9rem;cursor:pointer">
+        <input type="checkbox" ${gestiona ? 'checked' : ''} onchange="gestionaGrupoVol('${v.id}', this)" style="width:16px;height:16px;accent-color:var(--navy)">
+        👥 Ayuda en la coordinación <span style="font-weight:400;color:var(--label3)">(ve los hermanos y registra formaciones)</span></label>`}
+      ${formsV === null ? '' : `<div style="font-size:.74rem;color:var(--label2);background:var(--surface2);border-radius:var(--r-sm);padding:.5rem .65rem;margin:-.4rem 0 .9rem">🎓 ${
+        formsV.length ? 'Formaciones: ' + formsV.map(x => x.formaciones).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha))
+          .map(f => `<b>${escH(f.tema)}</b> (${isoADMY(String(f.fecha).slice(0, 10))})`).join(' · ')
+        : '<span style="color:var(--amber)">Sin formación registrada</span>'}</div>`}
       ${F.flags.map(f => `<div style="display:flex;gap:.5rem;align-items:center;background:${FI[f.tipo][1]};color:${FI[f.tipo][2]};border-radius:var(--r-sm);padding:.45rem .65rem;margin-bottom:.35rem;font-size:.76rem;font-weight:600"><span>${FI[f.tipo][0]}</span>${escH(f.txt)}</div>`).join('')}
       <div class="stats-row" style="margin:.7rem 0">
         ${kpi(F.hechos, 'Turnos hechos')}
@@ -7997,6 +8008,16 @@ async function habilitarDispoVol(id, chk) {
   } catch(e) {
     chk.checked = !chk.checked;
     toast('No se pudo guardar: ' + e.message + ' — ¿has ejecutado 15_dispo_habilitada.sql en Supabase?', 'err');
+  }
+}
+
+async function gestionaGrupoVol(id, chk) {
+  try {
+    await sbPatch('voluntarios', 'id=eq.' + id, { gestiona_grupo: chk.checked });
+    toast(chk.checked ? '👥 Ya ve «Hermanos y formaciones» en su menú' : 'Permiso de coordinación quitado', 'ok');
+  } catch (e) {
+    chk.checked = !chk.checked;
+    toast('No se pudo guardar: ' + e.message, 'err');
   }
 }
 

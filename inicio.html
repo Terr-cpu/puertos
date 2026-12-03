@@ -147,6 +147,8 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .acceso-cuadrante small{display:block;font-size:.7rem;color:rgba(255,255,255,.65);margin-top:.12rem;line-height:1.35}
 .acceso-cuadrante .flecha{margin-left:auto;font-size:1.1rem;color:#c9a84c}
 .acceso-cuadrante:active{transform:scale(.98)}
+.acceso-grupo{background:linear-gradient(135deg,#3b2a6b,#5b3fa0)}
+.acceso-cuadrante[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -178,6 +180,11 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
   <a class="acceso-cuadrante" href="cuadrante.html">
     <span class="ico">📅</span>
     <span><b data-t="verCuadrante">Ver el cuadrante del mes</b><small data-t="verCuadranteSub">Todos los turnos, quién va y dónde faltan voluntarios</small></span>
+    <span class="flecha">→</span>
+  </a>
+  <a class="acceso-cuadrante acceso-grupo" id="acceso-grupo" href="grupo.html" hidden>
+    <span class="ico">👥</span>
+    <span><b data-t="verGrupo">Hermanos y formaciones</b><small data-t="verGrupoSub">El grupo y las formaciones que se han dado</small></span>
     <span class="flecha">→</span>
   </a>
 
@@ -224,6 +231,7 @@ I18N.textos({
     apuntarme: 'Apuntarme a turnos', apuntarmeSub: 'Ver dónde faltan voluntarios',
     dispo: 'Mi disponibilidad', dispoSub: 'Qué días y horas puedo',
     verCuadrante: 'Ver el cuadrante del mes', verCuadranteSub: 'Todos los turnos, quién va y dónde faltan voluntarios',
+    verGrupo: 'Hermanos y formaciones', verGrupoSub: 'El grupo y las formaciones que se han dado',
     misTurnos: 'Mis próximos turnos', cargando: 'Cargando…', miCuenta: 'Mi cuenta',
     clave: 'Contraseña', cambiar: 'Cambiar', claveNueva: 'Contraseña nueva (mín. 8)', repitela: 'Repítela',
     guardarClave: 'Guardar contraseña', sesion: 'Sesión', salir: 'Cerrar sesión',
@@ -242,6 +250,7 @@ I18N.textos({
     apuntarme: 'Sign up for shifts', apuntarmeSub: 'See where volunteers are needed',
     dispo: 'My availability', dispoSub: 'Days and times I can do',
     verCuadrante: 'See the monthly rota', verCuadranteSub: 'All shifts, who is going and where volunteers are needed',
+    verGrupo: 'Brothers and training', verGrupoSub: 'The group and the training given',
     misTurnos: 'My upcoming shifts', cargando: 'Loading…', miCuenta: 'My account',
     clave: 'Password', cambiar: 'Change', claveNueva: 'New password (min. 8)', repitela: 'Repeat it',
     guardarClave: 'Save password', sesion: 'Session', salir: 'Sign out',
@@ -672,6 +681,10 @@ I18N.aplicar();
 (async function () {
   YO = await Auth.requerir('voluntario');
   bandaAdmin();
+  // "Hermanos y formaciones": solo para quien ayuda en la coordinación (18_formaciones.sql) y el admin
+  (YO.esAdmin ? Promise.resolve(true) : fetch(Auth.URL + '/rest/v1/rpc/es_gestor_grupo', { method: 'POST', headers: Auth.cabeceras(), body: '{}' })
+    .then(r => r.ok ? r.json() : false).catch(() => false))
+    .then(si => { if (si === true) document.getElementById('acceso-grupo').hidden = false; });
   pintarSaludo();
   document.getElementById('mi-email').textContent = YO.email;
   cargarTurnos();

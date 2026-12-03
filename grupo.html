@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hermanos y formaciones · Predicación Puerto de Sevilla</title>
+<!-- Vista previa al compartir el enlace (WhatsApp, Telegram…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Predicación Puerto de Sevilla">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://asispuerto.org/grupo.html">
+<meta property="og:title" content="Predicación Puerto de Sevilla · Voluntarios">
+<meta property="og:description" content="Marca tu disponibilidad, consulta tus turnos y apúntate donde falten voluntarios.">
+<meta property="og:image" content="https://asispuerto.org/icons/og-imagen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Predicación Puerto de Sevilla · Voluntarios">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a1628">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="idioma.js"></script>
+<style>
+:root{
+  --bg:#f2f2f7;--surface:#fff;--surface2:#f5f7fa;
+  --navy:#0a1628;--blue:#0071e3;--blue-soft:#ddeeff;
+  --amber:#e07b00;--amber-soft:#fff3e0;
+  --gold:#c9a84c;--green:#34c759;--green-dark:#1a9648;--green-soft:#e6f7ed;
+  --red:#ff3b30;--red-dark:#c0392b;--red-soft:#fff0ef;
+  --purple:#7c3aed;--purple-soft:#f0e9ff;
+  --label1:#1c1c1e;--label2:#48484a;--label3:#8e8e93;--label4:#c7c7cc;
+  --sep:rgba(60,60,67,.12);
+  --shadow-sm:0 1px 4px rgba(0,0,0,.07);--shadow-md:0 4px 20px rgba(0,0,0,.09);--shadow-lg:0 12px 40px rgba(0,0,0,.14);
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparent 42%),radial-gradient(circle at 88% 72%,rgba(201,168,76,.13),transparent 40%),radial-gradient(circle at 50% 100%,rgba(124,58,237,.06),transparent 45%) #f2f2f7;background-attachment:fixed;font-family:'Sora',system-ui,sans-serif;color:var(--label1);min-height:100vh;padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(160deg,#0a1628 0%,#0d2346 60%,#0f3060 100%);padding:2rem 1.5rem 4.6rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 100%,rgba(0,113,227,.18) 0%,transparent 70%)}
+.hero-inner{position:relative}
+.hero-icon{width:46px;height:46px;margin:0 auto .65rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.hero h1{font-size:clamp(1.15rem,4vw,1.55rem);font-weight:700;color:#fff;letter-spacing:-.02em}
+.hero p{color:rgba(255,255,255,.4);font-size:.67rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:.28rem}
+.hero-line{width:22px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:.65rem auto 0;border-radius:2px}
+.wrap{max-width:560px;margin:-3rem auto 0;padding:0 16px;position:relative}
+.acciones{display:grid;grid-template-columns:1fr;gap:.65rem}
+@media(min-width:520px){.acciones{grid-template-columns:repeat(3,1fr)}}
+.accion{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-md);padding:1rem 1.05rem;text-decoration:none;color:var(--label1);transition:transform .12s}
+@media(min-width:520px){.accion{flex-direction:column;align-items:flex-start;gap:.55rem}}
+.accion:active{transform:scale(.98)}
+.accion .ico{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.accion b{display:block;font-size:.88rem;font-weight:700}
+.accion small{display:block;font-size:.7rem;color:var(--label3);margin-top:.12rem;line-height:1.35}
+.sec{margin-top:1.5rem}
+.sec-t{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--label3);margin:0 .2rem .6rem}
+.card{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-md);overflow:hidden}
+.turno{display:flex;gap:.85rem;padding:.9rem 1rem;border-top:1px solid var(--sep)}
+.turno:first-child{border-top:none}
+.turno .fecha{width:50px;flex-shrink:0;text-align:center;border-radius:12px;padding:.4rem 0;background:var(--blue-soft);color:var(--blue)}
+.turno .fecha .d{font-size:1.15rem;font-weight:800;line-height:1.1}
+.turno .fecha .m{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.turno .info{flex:1;min-width:0}
+.turno .hora{font-size:.92rem;font-weight:700}
+.turno .dia{font-size:.72rem;color:var(--label3);margin-top:.1rem}
+.turno .eq{font-size:.72rem;color:var(--label2);margin-top:.35rem;line-height:1.45}
+.est{display:inline-block;font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:6px;margin-left:.35rem;vertical-align:middle}
+.est.conf{background:var(--green-soft);color:var(--green-dark)}
+.est.apunte{background:var(--purple-soft);color:var(--purple)}
+.est.baja{background:var(--red-soft);color:var(--red-dark)}
+.est.anulado{background:var(--surface2);color:var(--label3)}
+.turno.apagado .hora,.turno.apagado .fecha{opacity:.5}
+.vacio{padding:1.4rem 1rem;text-align:center;font-size:.8rem;color:var(--label3);line-height:1.55}
+.vacio a{color:var(--blue);font-weight:600;text-decoration:none}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.85rem 1rem;border-top:1px solid var(--sep);font-size:.84rem}
+.fila:first-child{border-top:none}
+.fila button{font:600 .76rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:var(--surface2);color:var(--label1);border-radius:9px;padding:.4rem .8rem;cursor:pointer}
+.fila button.rojo{color:var(--red-dark)}
+#form-clave{display:none;padding:0 1rem 1rem}
+#form-clave input{width:100%;font:500 .9rem 'Sora',system-ui,sans-serif;padding:.7rem .85rem;border:1.5px solid var(--sep);border-radius:var(--r-sm);background:var(--surface2);margin-top:.5rem;outline:none}
+#form-clave input:focus{border-color:var(--blue);background:#fff}
+#form-clave .btn{width:100%;margin-top:.7rem;font:700 .85rem 'Sora',system-ui,sans-serif;padding:.75rem;border:none;border-radius:var(--r-md);background:var(--navy);color:#fff;cursor:pointer}
+.msg{font-size:.76rem;margin-top:.55rem;line-height:1.45}
+.msg.err{color:var(--red-dark)}.msg.ok{color:var(--green-dark)}
+.pie{text-align:center;font-size:.7rem;color:var(--label3);margin-top:1.6rem;line-height:1.6}
+.spinner{width:24px;height:24px;border:3px solid var(--sep);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto .6rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Panel ampliado ── */
+#banda-admin{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#c9a84c;color:#0a1628;padding:.5rem 1rem;font:700 .76rem 'Sora',system-ui,sans-serif}
+#banda-admin a{color:#0a1628;background:rgba(255,255,255,.55);border-radius:8px;padding:.25rem .65rem;text-decoration:none;white-space:nowrap}
+.prox.lleno{padding:1.1rem 1.15rem 1rem;border-left:4px solid var(--blue)}
+.prox-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.prox-cuando{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);padding:.22rem .6rem;border-radius:999px}
+.prox-cuando.ya{background:var(--navy);color:#fff}
+.prox-top .est{margin-left:0}
+.prox-hora{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;margin-top:.55rem;line-height:1.1}
+.prox-fecha{font-size:.8rem;color:var(--label2);margin-top:.2rem}
+.prox-comp{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.75rem}
+.chip{font-size:.72rem;font-weight:600;background:var(--surface2);border:1px solid var(--sep);border-radius:999px;padding:.18rem .6rem}
+.chip.vacio-c{color:var(--label3);font-weight:500}
+.prox-linea{font-size:.74rem;color:var(--label2);margin-top:.45rem}
+.aviso{font-size:.72rem;font-weight:600;border-radius:10px;padding:.45rem .65rem;margin-top:.5rem;line-height:1.4}
+.aviso.rojo{background:var(--red-soft);color:var(--red-dark)}
+.aviso.ambar{background:var(--amber-soft);color:#9a5500}
+.prox-btns{display:flex;gap:.45rem;margin-top:.9rem;flex-wrap:wrap}
+.prox-btns button,.prox-btns a{flex:1;min-width:140px;text-align:center;font:700 .78rem 'Sora',system-ui,sans-serif;padding:.65rem .8rem;border-radius:12px;cursor:pointer;text-decoration:none}
+.prox-btns button{background:var(--navy);color:#fff;border:none}
+.prox-btns a{background:var(--surface2);color:var(--red-dark);border:1px solid var(--sep)}
+.mini-cal{margin-top:.5rem;font:600 .68rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:var(--surface2);color:var(--label2);border-radius:8px;padding:.28rem .6rem;cursor:pointer}
+.sec-sub{font-size:.72rem;color:var(--label3);margin:-.35rem .2rem .6rem}
+.nec{display:flex;align-items:center;gap:.7rem;padding:.75rem 1rem;border-top:1px solid var(--sep);text-decoration:none;color:inherit}
+.nec:first-child{border-top:none}
+.nec:active{background:var(--surface2)}
+.nec-f{width:62px;flex-shrink:0;font-size:.68rem;font-weight:700;color:var(--label2);line-height:1.25}
+.nec-i{flex:1;min-width:0}
+.nec-i b{display:block;font-size:.86rem}
+.nec-i small{display:block;font-size:.68rem;color:var(--label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nec-p{font-size:.64rem;font-weight:800;background:var(--amber-soft);color:#9a5500;border-radius:999px;padding:.15rem .5rem;white-space:nowrap}
+.nec-p.rojo{background:var(--red-soft);color:var(--red-dark)}
+.nec-b{font-size:.72rem;font-weight:700;color:var(--green-dark);white-space:nowrap}
+@media(max-width:420px){.nec-b{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.kpi{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:.85rem .8rem;text-align:center}
+.kpi b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:var(--navy);line-height:1.1}
+.kpi b.peq{font-size:.92rem;line-height:1.75rem}
+.kpi span{display:block;font-size:.64rem;color:var(--label3);margin-top:.2rem;line-height:1.3}
+#cal-ios{position:fixed;inset:0;z-index:1000;background:rgba(10,22,40,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:560px){#cal-ios{align-items:center}}
+.ci-caja{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:1.4rem 1.3rem 1.1rem;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow-y:auto}
+.ci-ico{width:52px;height:52px;border-radius:16px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto .7rem}
+.ci-caja h3{font-size:1.08rem;font-weight:800;text-align:center;letter-spacing:-.02em}
+.ci-turno{text-align:center;font-size:.8rem;color:var(--label2);margin-top:.25rem}
+.ci-caja ol{margin:1rem 0 0;padding:0;list-style:none;counter-reset:p}
+.ci-caja li{counter-increment:p;position:relative;padding:.1rem 0 .85rem 2.3rem;font-size:.84rem;line-height:1.5;color:var(--label1)}
+.ci-caja li::before{content:counter(p);position:absolute;left:0;top:0;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.ci-nota{font-size:.72rem;color:var(--label3);text-align:center;margin-bottom:.9rem}
+.ci-ok,.ci-no{display:block;width:100%;font:700 .9rem 'Sora',system-ui,sans-serif;border:none;border-radius:14px;padding:.85rem;cursor:pointer}
+.ci-ok{background:var(--blue);color:#fff}
+.ci-no{background:none;color:var(--label3);margin-top:.35rem;font-weight:600}
+.acceso-cuadrante{display:flex;align-items:center;gap:.8rem;margin-top:.65rem;padding:.85rem 1rem;border-radius:var(--r-lg);text-decoration:none;color:#fff;background:linear-gradient(135deg,#0a1628,#0f3060);box-shadow:var(--shadow-md)}
+.acceso-cuadrante .ico{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.acceso-cuadrante b{display:block;font-size:.9rem;font-weight:700}
+.acceso-cuadrante small{display:block;font-size:.7rem;color:rgba(255,255,255,.65);margin-top:.12rem;line-height:1.35}
+.acceso-cuadrante .flecha{margin-left:auto;font-size:1.1rem;color:#c9a84c}
+.acceso-cuadrante:active{transform:scale(.98)}
+.acceso-grupo{background:linear-gradient(135deg,#3b2a6b,#5b3fa0)}
+.acceso-cuadrante[hidden]{display:none}
+
+/* ── Hermanos y formaciones ── */
+.gr-tabs{display:flex;gap:.35rem;padding:4px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid var(--sep);box-shadow:var(--shadow-sm);margin-bottom:.9rem}
+.gr-tabs button{flex:1;font:700 .82rem 'Sora',system-ui,sans-serif;border:none;background:none;color:var(--label2);border-radius:12px;padding:.6rem;cursor:pointer}
+.gr-tabs button b{font-size:.68rem;background:var(--surface2);border-radius:999px;padding:.05rem .45rem;margin-left:.2rem}
+.gr-tabs button.on{background:var(--navy);color:#fff}
+.gr-tabs button.on b{background:rgba(255,255,255,.18)}
+.gr-resumen{font-size:.74rem;color:var(--label3);margin:0 .2rem .55rem}
+.gr-buscar{width:100%;font:500 .86rem 'Sora',system-ui,sans-serif;padding:.65rem .85rem;border:1.5px solid var(--sep);border-radius:var(--r-sm);background:rgba(255,255,255,.85);outline:none}
+.gr-buscar:focus{border-color:var(--blue);background:#fff}
+.gr-filtros{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+.gr-filtros button{font:600 .76rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:rgba(255,255,255,.7);color:var(--label2);border-radius:999px;padding:.4rem .8rem;cursor:pointer}
+.gr-filtros button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gr-lista{padding:0}
+.gr-h{border-top:1px solid var(--sep)}
+.gr-h:first-child{border-top:none}
+.gr-h-fila{width:100%;display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border:none;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.gr-av{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:linear-gradient(145deg,#0a1628,#0f3060);color:#c9a84c;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.gr-h-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.gr-h-txt b{font-size:.86rem}
+.gr-h-txt small{font-size:.7rem;color:var(--label3);margin-top:.1rem}
+.gr-h-txt small:first-of-type{color:var(--green-dark)}
+.gr-h-txt small.sin{color:#9a5500}
+.gr-flecha{color:var(--label4)}
+.gr-h.abierto{background:rgba(0,113,227,.04)}
+.gr-h-det{padding:0 1rem .9rem 3.85rem}
+.gr-det-t{font-size:.62rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--label3);margin-bottom:.35rem}
+.gr-det-f{display:flex;justify-content:space-between;gap:.6rem;font-size:.78rem;padding:.3rem 0;border-bottom:1px dashed var(--sep)}
+.gr-det-f span{color:var(--label3);white-space:nowrap}
+.gr-det-v{font-size:.76rem;color:var(--label3)}
+.gr-btn{font:700 .78rem 'Sora',system-ui,sans-serif;border-radius:11px;padding:.55rem .9rem;cursor:pointer;border:1px solid var(--sep)}
+.gr-btn.principal{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gr-btn.suave{background:var(--surface2);color:var(--label1);margin-top:.55rem}
+.gr-btn.rojo{background:none;color:var(--red-dark);margin-top:.55rem}
+main>#contenido>.gr-btn.principal{width:100%;margin-bottom:.8rem;padding:.75rem}
+.gr-f{padding:.95rem 1.05rem;margin-bottom:.75rem}
+.gr-f-h{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.gr-f-h b{font-size:.95rem}
+.gr-f-fecha{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:.18rem .55rem}
+.gr-f-notas{font-size:.78rem;color:var(--label2);margin-top:.4rem;line-height:1.45}
+.gr-f-sub{font-size:.7rem;color:var(--label3);margin-top:.45rem}
+.gr-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.gr-chip{font-size:.72rem;font-weight:600;background:var(--surface2);border:1px solid var(--sep);border-radius:999px;padding:.15rem .55rem}
+.gr-f-acc{display:flex;gap:.4rem}
+.gr-form{padding:1.1rem}
+.gr-form h3{font-size:1rem;margin-bottom:.8rem}
+.gr-form label{display:block;font-size:.72rem;font-weight:700;color:var(--label2);margin-bottom:.7rem}
+.gr-form input:not([type=checkbox]),.gr-form textarea{display:block;width:100%;margin-top:.3rem;font:500 .88rem 'Sora',system-ui,sans-serif;padding:.6rem .75rem;border:1.5px solid var(--sep);border-radius:var(--r-sm);background:var(--surface2);outline:none}
+.gr-form input:focus,.gr-form textarea:focus{border-color:var(--blue);background:#fff}
+.gr-form-t{font-size:.72rem;font-weight:700;color:var(--label2);margin:.2rem 0 .4rem;display:flex;justify-content:space-between}
+.gr-form-t b{color:var(--blue)}
+.gr-form-acc{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.gr-form-acc .gr-buscar{flex:1;min-width:160px;margin:0}
+.gr-form-acc .gr-btn{margin-top:0}
+.gr-checks{max-height:330px;overflow-y:auto;margin-top:.55rem;border:1px solid var(--sep);border-radius:12px;padding:.25rem}
+.gr-check{display:flex!important;align-items:center;gap:.55rem;font-size:.82rem!important;font-weight:600!important;color:var(--label1)!important;padding:.45rem .55rem;margin:0!important;border-radius:9px;cursor:pointer}
+.gr-check.on{background:var(--green-soft)}
+.gr-check input{width:17px;height:17px;accent-color:var(--green-dark);flex-shrink:0}
+.gr-check small{font-weight:500;color:#9a5500}
+.gr-form-pie{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+.gr-form-pie .gr-btn.suave{margin-top:0}
+.gr-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font:700 .82rem 'Sora',system-ui,sans-serif;padding:.65rem 1.1rem;border-radius:12px;box-shadow:var(--shadow-lg);z-index:50}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-icon">👥</div>
+    <h1 data-t="titulo">Hermanos y formaciones</h1>
+    <p data-t="sub">Predicación Puerto de Sevilla · Coordinación</p>
+    <div class="hero-line"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="gr-tabs" id="tabs" hidden>
+    <button type="button" data-tab="hermanos" class="on"><span data-t="tHermanos">👥 Hermanos</span> <b id="n-hermanos"></b></button>
+    <button type="button" data-tab="formaciones"><span data-t="tFormaciones">🎓 Formaciones</span> <b id="n-formaciones"></b></button>
+  </div>
+  <div id="contenido"><div class="card"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></div></div>
+  <p class="pie" data-t-html="pie">💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.</p>
+</main>
+<script>
+I18N.textos({
+  es: {
+    _titulo: 'Hermanos y formaciones · Predicación Puerto de Sevilla',
+    titulo: 'Hermanos y formaciones', sub: 'Predicación Puerto de Sevilla · Coordinación', cargando: 'Cargando…',
+    tHermanos: '👥 Hermanos', tFormaciones: '🎓 Formaciones',
+    pie: '💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.',
+    buscar: '🔎 Buscar hermano…', fTodos: 'Todos', fSinForm: 'Sin formación', fLlave: 'Con llave',
+    resumenGrupo: '{n} hermanos en el grupo · {f} con alguna formación · {s} sin formación',
+    ultimaForm: 'Última formación: {f}', sinForm: 'Sin formación registrada', ultimoTurno: 'Último turno: {f}', nuncaTurno: 'Aún sin turnos',
+    historial: 'Formaciones recibidas', ningunaAun: 'Todavía no tiene ninguna formación registrada.',
+    nueva: '＋ Nueva formación', editar: '✏️ Editar', eliminar: '🗑️ Eliminar',
+    fecha: 'Fecha', tema: 'Tema', temaPh: 'P. ej. Formación inicial, Uso del carrito…', notas: 'Notas (opcional)', notasPh: 'Quién la dio, dónde, qué se vio…',
+    asistentes: 'Quién la recibió', marcarTodos: 'Marcar todos', ninguno: 'Ninguno', seleccionados: '{n} seleccionados',
+    guardar: '💾 Guardar formación', cancelar: 'Cancelar', guardando: 'Guardando…',
+    sinFormaciones: 'Aún no hay ninguna formación registrada.', sinFormacionesSub: 'Pulsa «＋ Nueva formación» para crear la primera.',
+    asistieron: '{n} hermanos', faltaTema: 'Escribe el tema de la formación.', faltaFecha: 'Pon la fecha.',
+    guardada: '✓ Formación guardada', borrada: 'Formación eliminada', confirmarBorrar: '¿Eliminar la formación «{t}» del {f}? No se puede deshacer.',
+    sinPermiso: 'Esta sección es solo para quien ayuda en la coordinación.', errCarga: 'No se ha podido cargar ({e}).',
+    falta18: 'Falta activar esta sección: hay que ejecutar 18_formaciones.sql en Supabase.', registradaPor: 'Registrada por {n}',
+    llave: 'Tiene llave', anadirA: 'Añadir a una formación', nadaFiltro: 'Nadie con este filtro.',
+  },
+  en: {
+    _titulo: 'Brothers and training · Seville Port Witnessing',
+    titulo: 'Brothers and training', sub: 'Seville Port Witnessing · Coordination', cargando: 'Loading…',
+    tHermanos: '👥 Brothers', tFormaciones: '🎓 Training',
+    pie: '💬 For any questions, you can contact<br>brother Manuel Fernández.',
+    buscar: '🔎 Search…', fTodos: 'All', fSinForm: 'No training', fLlave: 'Key holders',
+    resumenGrupo: '{n} brothers in the group · {f} with some training · {s} without training',
+    ultimaForm: 'Last training: {f}', sinForm: 'No training recorded', ultimoTurno: 'Last shift: {f}', nuncaTurno: 'No shifts yet',
+    historial: 'Training received', ningunaAun: 'No training recorded yet.',
+    nueva: '＋ New training', editar: '✏️ Edit', eliminar: '🗑️ Delete',
+    fecha: 'Date', tema: 'Topic', temaPh: 'E.g. Initial training, Using the cart…', notas: 'Notes (optional)', notasPh: 'Who gave it, where, what was covered…',
+    asistentes: 'Who attended', marcarTodos: 'Select all', ninguno: 'None', seleccionados: '{n} selected',
+    guardar: '💾 Save training', cancelar: 'Cancel', guardando: 'Saving…',
+    sinFormaciones: 'No training recorded yet.', sinFormacionesSub: 'Tap «＋ New training» to create the first one.',
+    asistieron: '{n} brothers', faltaTema: 'Write the topic.', faltaFecha: 'Set the date.',
+    guardada: '✓ Training saved', borrada: 'Training deleted', confirmarBorrar: 'Delete the training «{t}» on {f}? This cannot be undone.',
+    sinPermiso: 'This section is only for those who help with coordination.', errCarga: 'Could not load ({e}).',
+    falta18: 'This section is not active yet: 18_formaciones.sql must be run in Supabase.', registradaPor: 'Recorded by {n}',
+    llave: 'Key holder', anadirA: 'Add to a training', nadaFiltro: 'Nobody with this filter.',
+  },
+});
+I18N.selector(document.getElementById('hero'));
+const T = (k, v) => I18N.t(k, v);
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const titulo = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const hoyMadrid = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const fmtFecha = iso => iso ? new Intl.DateTimeFormat(I18N.locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(String(iso).slice(0, 10) + 'T12:00:00Z')).replace('.', '') : '';
+async function api(metodo, ruta, cuerpo, prefer) {
+  const h = Auth.cabeceras(prefer ? { Prefer: prefer } : {});
+  const r = await fetch(Auth.URL + '/rest/v1/' + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  if (!r.ok) { const t = await r.text(); throw new Error((r.status === 404 || /does not exist|42P01|PGRST202/.test(t)) ? 'FALTA18' : 'Error ' + r.status + ': ' + t.slice(0, 120)); }
+  return r.status === 204 ? null : r.json().catch(() => null);
+}
+
+let YO = null;
+const E = { tab: 'hermanos', filtro: 'todos', q: '', abierto: null, editando: null, hermanos: [], formaciones: [], asist: [], error: '' };
+
+async function cargar() {
+  try {
+    const [vols, forms, asist] = await Promise.all([
+      api('POST', 'rpc/grupo_voluntarios', {}),
+      api('GET', 'formaciones?select=*&order=fecha.desc,id.desc'),
+      api('GET', 'formacion_asistentes?select=formacion_id,voluntario_id'),
+    ]);
+    E.hermanos = (vols || []).filter(v => v.activo);
+    E.formaciones = forms || [];
+    E.asist = asist || [];
+    E.error = '';
+  } catch (e) {
+    E.error = e.message === 'FALTA18' ? T('falta18') : /No autorizado/i.test(e.message) ? T('sinPermiso') : T('errCarga', { e: e.message });
+  }
+}
+const asistentesDe = id => E.asist.filter(a => a.formacion_id === id).map(a => a.voluntario_id);
+const formacionesDe = vid => E.formaciones.filter(f => E.asist.some(a => a.formacion_id === f.id && a.voluntario_id === vid));
+const nombreDe = vid => titulo((E.hermanos.find(h => h.id === vid) || {}).nombre || '—');
+
+function pintar() {
+  const c = document.getElementById('contenido');
+  const tabs = document.getElementById('tabs');
+  if (E.error) { tabs.hidden = true; c.innerHTML = `<div class="card"><div class="vacio">${escH(E.error)}</div></div>`; return; }
+  tabs.hidden = false;
+  tabs.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === E.tab));
+  document.getElementById('n-hermanos').textContent = E.hermanos.length;
+  document.getElementById('n-formaciones').textContent = E.formaciones.length;
+  if (E.editando) return pintarFormulario(c);
+  c.innerHTML = E.tab === 'hermanos' ? htmlHermanos() : htmlFormaciones();
+}
+
+// ── Hermanos ──
+function htmlHermanos() {
+  const q = E.q.trim().toLowerCase();
+  const conForm = E.hermanos.filter(h => h.n_formaciones > 0).length;
+  const lista = E.hermanos.filter(h => (!q || h.nombre.toLowerCase().includes(q))
+    && (E.filtro === 'todos' || (E.filtro === 'sin' ? !h.n_formaciones : h.tiene_llave)));
+  return `
+    <div class="gr-resumen">${T('resumenGrupo', { n: E.hermanos.length, f: conForm, s: E.hermanos.length - conForm })}</div>
+    <input class="gr-buscar" id="buscar" placeholder="${escH(T('buscar'))}" value="${escH(E.q)}">
+    <div class="gr-filtros">${[['todos', 'fTodos'], ['sin', 'fSinForm'], ['llave', 'fLlave']].map(([k, t]) => `<button type="button" data-filtro="${k}" class="${E.filtro === k ? 'on' : ''}">${T(t)}</button>`).join('')}</div>
+    <div class="card gr-lista">${lista.length ? lista.map(filaHermano).join('') : `<div class="vacio">${T('nadaFiltro')}</div>`}</div>`;
+}
+function filaHermano(h) {
+  const ini = h.nombre.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  const abierto = E.abierto === h.id;
+  const forms = abierto ? formacionesDe(h.id) : [];
+  return `<div class="gr-h ${abierto ? 'abierto' : ''}">
+    <button type="button" class="gr-h-fila" data-abrir="${h.id}">
+      <span class="gr-av">${ini}</span>
+      <span class="gr-h-txt"><b>${escH(titulo(h.nombre))}${h.tiene_llave ? ` <span title="${T('llave')}">🔑</span>` : ''}</b>
+        <small class="${h.ultima_formacion ? '' : 'sin'}">${h.ultima_formacion ? '🎓 ' + T('ultimaForm', { f: fmtFecha(h.ultima_formacion) }) : '⚠️ ' + T('sinForm')}</small>
+        <small>${h.ultimo_turno ? T('ultimoTurno', { f: fmtFecha(h.ultimo_turno) }) : T('nuncaTurno')}</small></span>
+      <span class="gr-flecha">${abierto ? '▾' : '▸'}</span>
+    </button>
+    ${abierto ? `<div class="gr-h-det">
+      <div class="gr-det-t">${T('historial')}</div>
+      ${forms.length ? forms.map(f => `<div class="gr-det-f"><b>${escH(f.tema)}</b><span>${fmtFecha(f.fecha)}</span></div>`).join('') : `<div class="gr-det-v">${T('ningunaAun')}</div>`}
+      <button type="button" class="gr-btn suave" data-nueva-con="${h.id}">${T('nueva')}</button>
+    </div>` : ''}
+  </div>`;
+}
+
+// ── Formaciones ──
+function htmlFormaciones() {
+  return `
+    <button type="button" class="gr-btn principal" data-nueva="1">${T('nueva')}</button>
+    ${E.formaciones.length ? E.formaciones.map(f => {
+      const ids = asistentesDe(f.id);
+      return `<article class="card gr-f">
+        <div class="gr-f-h"><span class="gr-f-fecha">${fmtFecha(f.fecha)}</span><b>${escH(f.tema)}</b></div>
+        ${f.notas ? `<p class="gr-f-notas">${escH(f.notas)}</p>` : ''}
+        <div class="gr-f-sub">👥 ${T('asistieron', { n: ids.length })}${f.creado_por ? ' · ' + T('registradaPor', { n: escH(titulo(f.creado_por)) }) : ''}</div>
+        <div class="gr-chips">${ids.map(id => `<span class="gr-chip">${escH(nombreDe(id))}</span>`).join('')}</div>
+        <div class="gr-f-acc"><button type="button" class="gr-btn suave" data-editar="${f.id}">${T('editar')}</button>
+          <button type="button" class="gr-btn rojo" data-borrar="${f.id}">${T('eliminar')}</button></div>
+      </article>`;
+    }).join('') : `<div class="card"><div class="vacio">🎓<br><b>${T('sinFormaciones')}</b><br>${T('sinFormacionesSub')}</div></div>`}`;
+}
+
+// ── Formulario (nueva / editar) ──
+function abrirFormulario(f, conVid) {
+  E.editando = f ? { id: f.id, fecha: String(f.fecha).slice(0, 10), tema: f.tema, notas: f.notas || '', sel: new Set(asistentesDe(f.id)), q: '' }
+    : { id: null, fecha: hoyMadrid(), tema: '', notas: '', sel: new Set(conVid ? [conVid] : []), q: '' };
+  E.tab = 'formaciones';
+  pintar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function pintarFormulario(c) {
+  const f = E.editando;
+  const temas = [...new Set(E.formaciones.map(x => x.tema))];
+  const q = f.q.trim().toLowerCase();
+  c.innerHTML = `<section class="card gr-form">
+    <h3>${f.id ? T('editar') : T('nueva')}</h3>
+    <label>${T('fecha')}<input type="date" id="f-fecha" value="${f.fecha}" max="${hoyMadrid().slice(0, 4) * 1 + 1}-12-31"></label>
+    <label>${T('tema')}<input id="f-tema" list="temas" value="${escH(f.tema)}" placeholder="${escH(T('temaPh'))}"></label>
+    <datalist id="temas">${temas.map(t => `<option value="${escH(t)}">`).join('')}</datalist>
+    <label>${T('notas')}<textarea id="f-notas" rows="2" placeholder="${escH(T('notasPh'))}">${escH(f.notas)}</textarea></label>
+    <div class="gr-form-t">${T('asistentes')} <b id="n-sel">${T('seleccionados', { n: f.sel.size })}</b></div>
+    <div class="gr-form-acc"><input class="gr-buscar" id="f-buscar" placeholder="${escH(T('buscar'))}" value="${escH(f.q)}">
+      <button type="button" class="gr-btn suave" data-todos="1">${T('marcarTodos')}</button><button type="button" class="gr-btn suave" data-ninguno="1">${T('ninguno')}</button></div>
+    <div class="gr-checks">${E.hermanos.filter(h => !q || h.nombre.toLowerCase().includes(q)).map(h => `<label class="gr-check ${f.sel.has(h.id) ? 'on' : ''}">
+        <input type="checkbox" data-vid="${h.id}" ${f.sel.has(h.id) ? 'checked' : ''}> ${escH(titulo(h.nombre))}${h.n_formaciones ? '' : ' <small>· ' + T('sinForm').toLowerCase() + '</small>'}</label>`).join('')}</div>
+    <div class="gr-form-pie"><button type="button" class="gr-btn suave" data-cancelar="1">${T('cancelar')}</button>
+      <button type="button" class="gr-btn principal" id="f-guardar">${T('guardar')}</button></div>
+  </section>`;
+}
+function leerFormulario() {
+  const f = E.editando;
+  f.fecha = document.getElementById('f-fecha')?.value || f.fecha;
+  f.tema = document.getElementById('f-tema')?.value ?? f.tema;
+  f.notas = document.getElementById('f-notas')?.value ?? f.notas;
+}
+async function guardarFormulario(btn) {
+  leerFormulario();
+  const f = E.editando;
+  if (!f.fecha) return alert(T('faltaFecha'));
+  if (!f.tema.trim()) return alert(T('faltaTema'));
+  btn.disabled = true; btn.textContent = T('guardando');
+  try {
+    const datos = { fecha: f.fecha, tema: f.tema.trim(), notas: f.notas.trim() || null };
+    let id = f.id;
+    if (id) {
+      await api('PATCH', 'formaciones?id=eq.' + id, datos, 'return=minimal');
+      const antes = new Set(asistentesDe(id));
+      const quitar = [...antes].filter(v => !f.sel.has(v)), poner = [...f.sel].filter(v => !antes.has(v));
+      if (quitar.length) await api('DELETE', `formacion_asistentes?formacion_id=eq.${id}&voluntario_id=in.(${quitar.join(',')})`, null, 'return=minimal');
+      if (poner.length) await api('POST', 'formacion_asistentes', poner.map(v => ({ formacion_id: id, voluntario_id: v })), 'return=minimal');
+    } else {
+      const fila = await api('POST', 'formaciones', { ...datos, creado_por: YO.voluntario?.nombre || YO.email }, 'return=representation');
+      id = fila[0].id;
+      if (f.sel.size) await api('POST', 'formacion_asistentes', [...f.sel].map(v => ({ formacion_id: id, voluntario_id: v })), 'return=minimal');
+    }
+    E.editando = null;
+    await cargar();
+    pintar();
+    aviso(T('guardada'));
+  } catch (e) {
+    btn.disabled = false; btn.textContent = T('guardar');
+    alert(e.message === 'FALTA18' ? T('falta18') : e.message);
+  }
+}
+async function borrar(id) {
+  const f = E.formaciones.find(x => x.id === id); if (!f) return;
+  if (!confirm(T('confirmarBorrar', { t: f.tema, f: fmtFecha(f.fecha) }))) return;
+  try { await api('DELETE', 'formaciones?id=eq.' + id, null, 'return=minimal'); await cargar(); pintar(); aviso(T('borrada')); }
+  catch (e) { alert(e.message); }
+}
+function aviso(txt) {
+  const a = document.createElement('div'); a.className = 'gr-aviso'; a.textContent = txt;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 2600);
+}
+
+// ── Eventos ──
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (E.editando) { leerFormulario(); E.editando = null; }
+  E.tab = b.dataset.tab; pintar();
+});
+document.getElementById('contenido').addEventListener('click', e => {
+  const t = e.target;
+  const el = s => t.closest(s);
+  if (el('[data-filtro]')) { E.filtro = el('[data-filtro]').dataset.filtro; pintar(); return; }
+  if (el('[data-abrir]')) { const id = el('[data-abrir]').dataset.abrir; E.abierto = E.abierto === id ? null : id; pintar(); return; }
+  if (el('[data-nueva-con]')) { abrirFormulario(null, el('[data-nueva-con]').dataset.nuevaCon); return; }
+  if (el('[data-nueva]')) { abrirFormulario(null); return; }
+  if (el('[data-editar]')) { abrirFormulario(E.formaciones.find(x => String(x.id) === el('[data-editar]').dataset.editar)); return; }
+  if (el('[data-borrar]')) { borrar(Number(el('[data-borrar]').dataset.borrar)); return; }
+  if (el('[data-cancelar]')) { E.editando = null; pintar(); return; }
+  if (el('[data-todos]') || el('[data-ninguno]')) {
+    leerFormulario();
+    const q = E.editando.q.trim().toLowerCase();
+    E.hermanos.filter(h => !q || h.nombre.toLowerCase().includes(q)).forEach(h => el('[data-todos]') ? E.editando.sel.add(h.id) : E.editando.sel.delete(h.id));
+    pintar(); return;
+  }
+  if (t.id === 'f-guardar') { guardarFormulario(t); return; }
+});
+document.getElementById('contenido').addEventListener('change', e => {
+  const cb = e.target.closest('[data-vid]'); if (!cb || !E.editando) return;
+  cb.checked ? E.editando.sel.add(cb.dataset.vid) : E.editando.sel.delete(cb.dataset.vid);
+  cb.closest('.gr-check').classList.toggle('on', cb.checked);
+  document.getElementById('n-sel').textContent = T('seleccionados', { n: E.editando.sel.size });
+});
+document.getElementById('contenido').addEventListener('input', e => {
+  if (e.target.id === 'buscar') { E.q = e.target.value; const pos = e.target.selectionStart; pintar(); const i = document.getElementById('buscar'); i.focus(); i.setSelectionRange(pos, pos); }
+  if (e.target.id === 'f-buscar') { leerFormulario(); E.editando.q = e.target.value; const pos = e.target.selectionStart; pintar(); const i = document.getElementById('f-buscar'); i.focus(); i.setSelectionRange(pos, pos); }
+});
+I18N.alCambiar(() => { if (E.editando) leerFormulario(); pintar(); });
+
+(async function () {
+  YO = await Auth.requerir('voluntario');
+  Auth.barra(YO);
+  await cargar();
+  pintar();
+})();
+</script>
+</body>
+</html>
