@@ -69,7 +69,10 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .turno .eq{font-size:.72rem;color:var(--label2);margin-top:.35rem;line-height:1.45}
 .est{display:inline-block;font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:6px;margin-left:.35rem;vertical-align:middle}
 .est.conf{background:var(--green-soft);color:var(--green-dark)}
-.est.apunte{background:var(--purple-soft);color:var(--purple)}
+.est.apunte{background:var(--blue-soft);color:var(--blue)}
+.prox-conf{margin-top:.6rem;font-size:.76rem;line-height:1.45;border-radius:12px;padding:.55rem .75rem}
+.prox-conf.pend{background:var(--blue-soft);color:#0b4f9c}
+.prox-conf.ok{background:var(--green-soft);color:var(--green-dark)}
 .est.baja{background:var(--red-soft);color:var(--red-dark)}
 .est.anulado{background:var(--surface2);color:var(--label3)}
 .turno.apagado .hora,.turno.apagado .fecha{opacity:.5}
@@ -287,7 +290,7 @@ I18N.textos({
     sinFicha: 'Tu cuenta no está unida a ninguna solicitud de voluntario.',
     sinTurnos: 'No tienes turnos próximos.', verFaltan: '✋ Ver dónde faltan voluntarios', sinTurnosSub: 'Puedes apuntarte a los turnos en los que faltan voluntarios.', sinTurnosBtn: '✋ Apuntarme a un turno',
     errTurnos: 'No se han podido cargar tus turnos ({e}).', reintentar: 'Reintentar',
-    estAnulado: 'Anulado', estBaja: 'Baja comunicada', estApunte: 'Apuntado', estConf: 'Confirmado',
+    estAnulado: 'Anulado', estBaja: 'Baja comunicada', estApunte: '⏳ Falta confirmación', estConf: '✓ Confirmado',
     companeros: 'Compañeros:', nadieMas: 'de momento, ninguno más', hoy: 'HOY',
     noCoinciden: 'Las dos contraseñas no coinciden.', noCambio: 'No se pudo cambiar: {e}', cambiada: '✓ Contraseña cambiada.',
   },
@@ -306,7 +309,7 @@ I18N.textos({
     sinFicha: 'Your account is not linked to any volunteer application.',
     sinTurnos: 'You have no upcoming shifts.', verFaltan: '✋ See where volunteers are needed', sinTurnosSub: 'You can sign up for shifts that still need volunteers.', sinTurnosBtn: '✋ Sign up for a shift',
     errTurnos: 'Your shifts could not be loaded ({e}).', reintentar: 'Try again',
-    estAnulado: 'Cancelled', estBaja: 'Absence reported', estApunte: 'Signed up', estConf: 'Confirmed',
+    estAnulado: 'Cancelled', estBaja: 'Absence reported', estApunte: '⏳ Awaiting confirmation', estConf: '✓ Confirmed',
     companeros: 'Teammates:', nadieMas: 'no one else yet', hoy: 'TODAY',
     noCoinciden: 'The two passwords do not match.', noCambio: 'Could not change it: {e}', cambiada: '✓ Password changed.',
   },
@@ -439,7 +442,7 @@ async function cambiarClave(ev) {
 // ══════════════════════════════════════════════════════════════
 I18N.textos({
   es: {
-    proximo: 'Tu próximo turno', bajaEste: '📤 Comunicar baja de este turno', verCuadranteCorto: 'Cuadrante del mes', verCuadranteSubCorto: 'Todos los turnos', comoLlegar: 'Cómo llegar', alCalCorto: '📅 Calendario', hoyMay: 'Hoy', manana: 'Mañana', enDias: 'En {n} días',
+    proximo: 'Tu próximo turno', msgPend: '⏳ <b>Te has apuntado a este turno.</b> Falta la confirmación del hermano responsable.', msgConf: '✓ <b>Turno confirmado.</b> Formas parte del equipo de este turno.', bajaEste: '📤 Comunicar baja de este turno', verCuadranteCorto: 'Cuadrante del mes', verCuadranteSubCorto: 'Todos los turnos', comoLlegar: 'Cómo llegar', alCalCorto: '📅 Calendario', hoyMay: 'Hoy', manana: 'Mañana', enDias: 'En {n} días',
     alCal: '📅 Añadir a mi calendario',
     barcos: 'Barcos', llaveTu: '🔑 Llevas tú la llave', llaveLleva: '🔑 Lleva la llave: {n}', sinLlave: '🔑 Nadie del turno tiene llave todavía',
     seDioBaja: '{n} se ha dado de baja', seDieronBaja: '{n} se han dado de baja',
@@ -459,7 +462,7 @@ I18N.textos({
     ciNota: 'Solo tienes que hacerlo una vez por turno.',
   },
   en: {
-    proximo: 'Your next shift', bajaEste: '📤 I can’t make this shift', verCuadranteCorto: 'Monthly rota', verCuadranteSubCorto: 'All shifts', comoLlegar: 'Directions', alCalCorto: '📅 Calendar', hoyMay: 'Today', manana: 'Tomorrow', enDias: 'In {n} days',
+    proximo: 'Your next shift', msgPend: '⏳ <b>You have signed up for this shift.</b> Waiting for the brother in charge to confirm it.', msgConf: '✓ <b>Shift confirmed.</b> You are part of the team for this shift.', bajaEste: '📤 I can’t make this shift', verCuadranteCorto: 'Monthly rota', verCuadranteSubCorto: 'All shifts', comoLlegar: 'Directions', alCalCorto: '📅 Calendar', hoyMay: 'Today', manana: 'Tomorrow', enDias: 'In {n} days',
     alCal: '📅 Add to my calendar',
     barcos: 'Ships', llaveTu: '🔑 You carry the key', llaveLleva: '🔑 Key holder: {n}', sinLlave: '🔑 Nobody on this shift has a key yet',
     seDioBaja: '{n} has dropped out', seDieronBaja: '{n} have dropped out',
@@ -700,6 +703,7 @@ pintarTurnos = function () {
       <div class="prox-top"><span class="prox-cuando ${d <= 1 ? 'ya' : ''}">${cuando}</span><span class="est ${sig.yo === 'apunte' ? 'apunte' : 'conf'}">${T(sig.yo === 'apunte' ? 'estApunte' : 'estConf')}</span></div>
       <div class="prox-hora">${rangoTxt(sig.rango)}</div>
       <div class="prox-fecha">${mayus(fmtLargo.format(new Date(sig.fecha + 'T12:00:00Z')))}</div>
+      <div class="prox-conf ${sig.yo === 'apunte' ? 'pend' : 'ok'}">${T(sig.yo === 'apunte' ? 'msgPend' : 'msgConf')}</div>
       <div class="prox-comp">${comp.length ? comp.map(v => `<span class="chip">${nombre(v)}${v.tiene_llave ? ' 🔑' : ''}</span>`).join('') : `<span class="chip vacio-c">${T('nadieMas')}</span>`}</div>
       <div class="prox-linea">${llave(sig)}</div>
       ${bs.length ? `<div class="prox-linea">🚢 ${T('barcos')}: ${bs.map(escH).join(', ')}</div>` : ''}
