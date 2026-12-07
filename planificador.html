@@ -5460,6 +5460,261 @@ async function archivarMes() {
 // ══════════════════════════════════════
 //  ARCHIVO DE MESES ANTERIORES
 // ══════════════════════════════════════
+// ══════════════════════════════════════════════════════════════
+//  COPIA DE SEGURIDAD EN EXCEL — un .xlsx con todo: hojas para leer (voluntarios,
+//  disponibilidad, estadísticas, turnos, bajas, apuntes, calendario, formaciones…)
+//  y, al final, las tablas tal cual («BD_…») por si algún día hubiera que restaurar.
+//  Se abre igual en Excel y en Google Sheets (subiéndolo a Drive).
+// ══════════════════════════════════════════════════════════════
+const COPIA_ULTIMA_KEY = 'copia_excel_ultima';
+function htmlTarjetaCopia() {
+  let ult = '';
+  try { ult = localStorage.getItem(COPIA_ULTIMA_KEY) || ''; } catch (e) {}
+  const dias = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 86400000) : null;
+  const txtUlt = ult ? `Última copia desde este dispositivo: <b>${new Date(ult).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</b>${dias >= 30 ? ' · <span style="color:var(--red)">hace más de un mes</span>' : ''}` : 'Aún no has descargado ninguna copia desde este dispositivo.';
+  return `<div class="card" style="margin-bottom:1rem">
+    <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap">
+      <div style="width:42px;height:42px;border-radius:var(--r-md);background:var(--green-soft,#e3f6e8);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0">💾</div>
+      <div style="flex:1;min-width:220px">
+        <div style="font-weight:700;font-size:.9rem">Copia de seguridad en Excel</div>
+        <div style="font-size:.74rem;color:var(--label3);line-height:1.5">Voluntarios y sus datos, disponibilidad, estadísticas, turnos, bajas, apuntes, calendario, formaciones y lugares, en un solo archivo. Súbelo a Drive y ábrelo con Google Sheets.<br>${txtUlt}</div>
+      </div>
+      <button class="btn btn-green" id="btn-copia" onclick="copiaSeguridadExcel(this)">💾 Descargar copia</button>
+    </div>
+    <div id="copia-estado" style="font-size:.72rem;color:var(--label3);margin-top:.4rem"></div>
+  </div>`;
+}
+function _cpLeerLib() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar la librería de Excel (¿sin conexión?)'));
+    document.head.appendChild(sc);
+  });
+}
+async function copiaSeguridadExcel(btn) {
+  const est = document.getElementById('copia-estado');
+  const paso = t => { if (est) est.textContent = t; };
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
+  try {
+    paso('Cargando la librería de Excel…');
+    await _cpLeerLib();
+    paso('Leyendo los datos…');
+    const T = {}, faltan = [];
+    const tablas = ['voluntarios', 'disponibilidad', 'disponibilidad_respaldo', 'historial', 'historial_archivo', 'bajas', 'bajas_archivo',
+      'refuerzos', 'apuntes_archivo', 'calendario', 'navieras', 'turnos_no_realizados', 'turnos_resultado', 'ajustes_estadisticas',
+      'formaciones', 'formacion_asistentes', 'ajustes', 'actividad', 'registro_avisos'];
+    await Promise.all(tablas.map(async t => {
+      try { T[t] = await sbGetAll(t, 'select=*'); } catch (e) { T[t] = null; faltan.push(t); }
+    }));
+    paso('Preparando el archivo…');
+    const wb = _cpLibro(T, faltan);
+    const hoy = _evHoy();
+    XLSX.writeFile(wb, 'copia-asispuerto-' + hoy + '.xlsx', { compression: true });
+    try { localStorage.setItem(COPIA_ULTIMA_KEY, new Date().toISOString()); } catch (e) {}
+    paso('✓ Copia descargada: copia-asispuerto-' + hoy + '.xlsx' + (faltan.length ? ' · no se pudieron leer: ' + faltan.join(', ') : ''));
+    toast('Copia de seguridad descargada ✓', 'ok');
+  } catch (e) {
+    paso('⚠️ ' + e.message);
+    toast('No se pudo hacer la copia: ' + e.message, 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Descargar copia'; }
+  }
+}
+/** Construye el libro (sin tocar la red: se puede probar con datos de ejemplo). */
+function _cpLibro(T, faltan) {
+  const hoy = _evHoy();
+  const L = t => T[t] || [];
+  const fechaX = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : (iso || ''); };
+  const tsX = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? v : new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()); };
+  const siNo = b => b === true ? 'Sí' : b === false ? 'No' : '';
+  const vols = L('voluntarios');
+  const nom = new Map(vols.map(v => [v.id, v.nombre]));
+  const nombreDe = (id, snap) => nom.get(id) || snap || '(desconocido)';
+  const k3 = (id, f, r) => id + '|' + f + '|' + (r || '');
+
+  // Turnos: los del mes en curso y los archivados, juntos
+  const turnos = [
+    ...L('historial').map(h => ({ ...h, _arch: false })),
+    ...L('historial_archivo').map(h => ({ ...h, _arch: true })),
+  ];
+  const noReal = new Map(L('turnos_no_realizados').map(n => [n.fecha + '|' + n.rango, n]));
+  const bajasTodas = [...L('bajas'), ...L('bajas_archivo')];
+  const bajaActiva = new Set(bajasTodas.filter(b => b.activa !== false).map(b => k3(b.voluntario_id, b.fecha, b.rango)));
+  const apuntes = [...L('refuerzos').map(a => ({ ...a, _arch: false })), ...L('apuntes_archivo').map(a => ({ ...a, _arch: true }))];
+  const formAs = L('formacion_asistentes'), forms = new Map(L('formaciones').map(f => [f.id, f]));
+
+  const estado = t => {
+    const n = noReal.get(t.fecha + '|' + t.rango);
+    if (n && n.origen === 'anulado') return 'Turno anulado';
+    if (n) return 'No realizado';
+    if (bajaActiva.has(k3(t.voluntario_id, t.fecha, t.rango))) return 'Baja';
+    return t.fecha < hoy ? 'Realizado' : 'Programado';
+  };
+
+  // ── Hojas para leer ──
+  const hojas = [];
+  const add = (nombre, filas, anchos) => hojas.push({ nombre, filas, anchos });
+
+  add('Voluntarios', vols.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')).map(v => {
+    const fila = {
+      'Nombre': v.nombre, 'Correo': v.email || '', 'Activo': siNo(v.activo), 'Lleva llave': siNo(v.tiene_llave),
+      'Máx. sábados/mes': v.max_sabados ?? '', 'Máx. domingos/mes': v.max_domingos ?? '',
+      'Puede editar disponibilidad': siNo(v.dispo_habilitada), 'Ayuda en la coordinación': siNo(v.gestiona_grupo),
+      'Alta': tsX(v.creado_en),
+    };
+    const ya = new Set(['id', 'nombre', 'email', 'activo', 'tiene_llave', 'max_sabados', 'max_domingos', 'dispo_habilitada', 'gestiona_grupo', 'creado_en']);
+    Object.keys(v).filter(k => !ya.has(k)).forEach(k => { fila[k] = _cpValor(v[k]); });
+    fila['id'] = v.id;
+    return fila;
+  }), [24, 28, 8, 10, 10, 10, 12, 12, 16]);
+
+  const ordDia = d => ['Lunes', 'Martes', 'Miercoles', 'Miércoles', 'Jueves', 'Viernes', 'Sabado', 'Sábado', 'Domingo'].indexOf(d);
+  add('Disponibilidad', L('disponibilidad').map(d => ({ 'Voluntario': nombreDe(d.voluntario_id), 'Semana': d.semana, 'Día': d.dia, 'Horario': d.horario }))
+    .sort((a, b) => a.Voluntario.localeCompare(b.Voluntario, 'es') || (a.Semana - b.Semana) || (ordDia(a['Día']) - ordDia(b['Día'])) || String(a.Horario).localeCompare(String(b.Horario))),
+    [24, 8, 12, 18]);
+
+  // Estadísticas por voluntario
+  const st = new Map(vols.map(v => [v.id, { real: 0, prog: 0, bajas: 0, apuntes: 0, primero: '', ultimo: '', meses: new Map() }]));
+  const S_ = id => { if (!st.has(id)) st.set(id, { real: 0, prog: 0, bajas: 0, apuntes: 0, primero: '', ultimo: '', meses: new Map() }); return st.get(id); };
+  const vistoT = new Set();
+  turnos.forEach(t => {
+    const k = k3(t.voluntario_id, t.fecha, t.rango); if (vistoT.has(k)) return; vistoT.add(k);
+    const e = estado(t), x = S_(t.voluntario_id);
+    if (e === 'Realizado') {
+      x.real++;
+      if (!x.primero || t.fecha < x.primero) x.primero = t.fecha;
+      if (!x.ultimo || t.fecha > x.ultimo) x.ultimo = t.fecha;
+      const mes = String(t.fecha).slice(0, 7); x.meses.set(mes, (x.meses.get(mes) || 0) + 1);
+    } else if (e === 'Programado') x.prog++;
+  });
+  const vistoB = new Set();
+  bajasTodas.filter(b => b.activa !== false).forEach(b => { const k = k3(b.voluntario_id, b.fecha, b.rango); if (vistoB.has(k)) return; vistoB.add(k); S_(b.voluntario_id).bajas++; });
+  const vistoA = new Set();
+  apuntes.forEach(a => { const k = k3(a.voluntario_id, a.fecha, a.rango) + (a.es_dia_completo ? '|dia' : ''); if (vistoA.has(k)) return; vistoA.add(k); S_(a.voluntario_id).apuntes++; });
+  const formDe = new Map();
+  formAs.forEach(a => { const f = forms.get(a.formacion_id); if (!f) return; if (!formDe.has(a.voluntario_id)) formDe.set(a.voluntario_id, []); formDe.get(a.voluntario_id).push(f); });
+  const dispoN = new Map(); L('disponibilidad').forEach(d => dispoN.set(d.voluntario_id, (dispoN.get(d.voluntario_id) || 0) + 1));
+  const actX = new Map(vols.map(v => [v.id, v.activo]));
+
+  add('Estadísticas', [...st.entries()].map(([id, x]) => {
+    const fs = (formDe.get(id) || []).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    const tot = x.real + x.bajas;
+    return {
+      'Voluntario': nombreDe(id), 'Activo': siNo(actX.get(id)), 'Turnos realizados': x.real, 'Turnos programados (próximos)': x.prog,
+      'Bajas': x.bajas, '% bajas': tot ? Math.round(x.bajas / tot * 100) : '', 'Apuntes por su cuenta': x.apuntes,
+      'Primer turno': x.primero ? fechaX(x.primero) : '', 'Último turno': x.ultimo ? fechaX(x.ultimo) : '',
+      'Franjas de disponibilidad': dispoN.get(id) || 0, 'Formaciones': fs.length, 'Última formación': fs[0] ? fechaX(fs[0].fecha) : '',
+    };
+  }).sort((a, b) => b['Turnos realizados'] - a['Turnos realizados'] || a.Voluntario.localeCompare(b.Voluntario, 'es')),
+  [24, 8, 10, 12, 8, 8, 10, 12, 12, 12, 10, 14]);
+
+  // Voluntario × mes (turnos realizados)
+  const meses = [...new Set(turnos.map(t => String(t.fecha).slice(0, 7)))].filter(m => m && m <= hoy.slice(0, 7)).sort();
+  add('Por voluntario y mes', [...st.entries()].filter(([, x]) => x.real).map(([id, x]) => {
+    const f = { 'Voluntario': nombreDe(id) };
+    meses.forEach(m => { f[m] = x.meses.get(m) || 0; });
+    f['Total'] = x.real;
+    return f;
+  }).sort((a, b) => a.Voluntario.localeCompare(b.Voluntario, 'es')), [24]);
+
+  // Resumen por mes
+  const porMes = new Map();
+  const M = m => { if (!porMes.has(m)) porMes.set(m, { turnos: new Set(), real: new Set(), anul: new Set(), noreal: new Set(), part: 0, vols: new Set(), bajas: 0, apuntes: 0 }); return porMes.get(m); };
+  turnos.forEach(t => {
+    const m = M(String(t.fecha).slice(0, 7)), kt = t.fecha + '|' + t.rango, e = estado(t);
+    m.turnos.add(kt);
+    if (e === 'Turno anulado') m.anul.add(kt); else if (e === 'No realizado') m.noreal.add(kt);
+    if (e === 'Realizado') { m.real.add(kt); m.part++; m.vols.add(t.voluntario_id); }
+  });
+  L('turnos_no_realizados').forEach(n => { const m = M(String(n.fecha).slice(0, 7)), kt = n.fecha + '|' + n.rango; m.turnos.add(kt); (n.origen === 'anulado' ? m.anul : m.noreal).add(kt); });
+  vistoB.forEach(k => { M(k.split('|')[1].slice(0, 7)).bajas++; });
+  vistoA.forEach(k => { M(k.split('|')[1].slice(0, 7)).apuntes++; });
+  add('Por mes', [...porMes.entries()].filter(([m]) => /^\d{4}-\d{2}$/.test(m)).sort((a, b) => a[0].localeCompare(b[0])).map(([m, x]) => ({
+    'Mes': m, 'Turnos': x.turnos.size, 'Realizados': x.real.size, 'Anulados': x.anul.size, 'No realizados (sin cubrir)': x.noreal.size,
+    'Participaciones': x.part, 'Voluntarios distintos': x.vols.size, 'Media por turno': x.real.size ? Math.round(x.part / x.real.size * 10) / 10 : '',
+    'Bajas': x.bajas, 'Apuntes': x.apuntes,
+  })), [10, 8, 10, 10, 14, 12, 12, 10, 8, 8]);
+
+  add('Turnos', turnos.map(t => ({ 'Fecha': fechaX(t.fecha), 'Día': t.dia || '', 'Horario': t.rango, 'Voluntario': nombreDe(t.voluntario_id, t.nombre_snap),
+    'Estado': estado(t), 'Mes archivado': t._arch ? (t.mes_archivo || 'Sí') : '' }))
+    .sort((a, b) => (a.Fecha - b.Fecha) || String(a.Horario).localeCompare(String(b.Horario)) || a.Voluntario.localeCompare(b.Voluntario, 'es')),
+    [12, 10, 14, 24, 14, 12]);
+
+  add('Bajas', bajasTodas.map(b => ({ 'Fecha del turno': fechaX(b.fecha), 'Horario': b.rango || '', 'Voluntario': nombreDe(b.voluntario_id),
+    'Comunicada': tsX(b.registrado_en), 'Estado': b.activa === false ? 'Anulada (volvió)' : 'Baja' }))
+    .sort((a, b) => a['Fecha del turno'] - b['Fecha del turno']), [14, 14, 24, 18, 16]);
+
+  add('Apuntes', apuntes.map(a => ({ 'Fecha del turno': fechaX(a.fecha), 'Horario': a.es_dia_completo ? 'Todo el día' : (a.rango || ''),
+    'Voluntario': nombreDe(a.voluntario_id), 'Apuntado': tsX(a.registrado_en), 'Archivado': a._arch ? 'Sí' : '' }))
+    .sort((a, b) => a['Fecha del turno'] - b['Fecha del turno']), [14, 14, 24, 18, 10]);
+
+  // Calendario: un día por fila, con sus barcos, turnos y lugar (de la tabla navieras)
+  const navDe = new Map(); L('navieras').forEach(n => { if (!navDe.has(n.calendario_id)) navDe.set(n.calendario_id, []); navDe.get(n.calendario_id).push(String(n.nombre)); });
+  const pref = (arr, p) => arr.filter(n => n.startsWith(p)).map(n => n.slice(p.length));
+  add('Calendario', L('calendario').filter(c => c.fecha > '1971').map(c => {
+    const ns = navDe.get(c.id) || [];
+    return { 'Fecha': fechaX(c.fecha), 'Día': c.dia || '', 'Activo': siNo(c.activo), 'Oculto a voluntarios': ns.includes('ocultoVol') ? 'Sí' : '',
+      'Barcos': ns.filter(n => !/^(turno:|opt:|info:|muelle:)/.test(n) && n !== 'ocultoVol').join(', '),
+      'Turnos': pref(ns, 'turno:').join(', '), 'Alternativos': pref(ns, 'opt:').join(', '), 'Horario del barco': pref(ns, 'info:').join(' '),
+      'Lugar': pref(ns, 'muelle:').join(' '), 'Estancia': c.estancia || '' };
+  }).sort((a, b) => a.Fecha - b.Fecha), [12, 10, 8, 10, 26, 26, 14, 22, 18, 16]);
+
+  add('Turnos anulados', L('turnos_no_realizados').map(n => ({ 'Fecha': fechaX(n.fecha), 'Horario': n.rango,
+    'Tipo': n.origen === 'anulado' ? 'Anulado a mano' : 'No realizado', 'Motivo': n.motivo || '', 'Voluntarios previstos': n.planificados ?? '' }))
+    .sort((a, b) => a.Fecha - b.Fecha), [12, 14, 16, 20, 12]);
+
+  add('Formaciones', [...forms.values()].map(f => {
+    const as = formAs.filter(a => a.formacion_id === f.id).map(a => nombreDe(a.voluntario_id)).sort((a, b) => a.localeCompare(b, 'es'));
+    return { 'Fecha': fechaX(f.fecha), 'Tema': f.tema, 'Notas': f.notas || '', 'Asistentes': as.length, 'Quiénes': as.join(', '), 'Registrada por': f.creado_por || '' };
+  }).sort((a, b) => a.Fecha - b.Fecha), [12, 26, 30, 10, 60, 18]);
+
+  const lug = (L('ajustes').find(a => a.clave === 'lugares') || {}).valor;
+  add('Lugares', (Array.isArray(lug) ? lug : []).map(l => ({ 'Lugar': l.nombre, 'Indicaciones': l.nota || '', 'Por defecto': l.def ? 'Sí' : '',
+    'Latitud': l.lat, 'Longitud': l.lon, 'Mapa': isFinite(+l.lat) ? 'https://www.google.com/maps?q=' + l.lat + ',' + l.lon : '' })), [24, 40, 10, 12, 12, 40]);
+
+  // ── Libro ──
+  const wb = XLSX.utils.book_new();
+  const resumen = [
+    { 'Dato': 'Copia de seguridad', 'Valor': 'Predicación Puerto de Sevilla · asispuerto.org' },
+    { 'Dato': 'Fecha de la copia', 'Valor': new Date().toLocaleString('es-ES') },
+    ...hojas.map(h => ({ 'Dato': 'Hoja «' + h.nombre + '»', 'Valor': h.filas.length + ' filas' })),
+    { 'Dato': 'Hojas «BD_…»', 'Valor': 'Las tablas de la base de datos tal cual, por si hubiera que restaurar algo.' },
+  ];
+  if (faltan && faltan.length) resumen.push({ 'Dato': 'No se pudieron leer', 'Valor': faltan.join(', ') });
+  const poner = (nombre, filas, anchos) => {
+    const ws = filas.length ? XLSX.utils.json_to_sheet(filas, { cellDates: true, dateNF: 'dd/mm/yyyy' }) : XLSX.utils.aoa_to_sheet([['(sin datos)']]);
+    if (filas.length) {
+      const cab = Object.keys(filas[0]);
+      ws['!cols'] = cab.map((c, i) => ({ wch: (anchos && anchos[i]) || Math.min(40, Math.max(10, c.length + 2)) }));
+      ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length, c: cab.length - 1 } }) };
+      // Formato de las fechas: con hora solo en las columnas de «cuándo» (alta, comunicada, apuntado)
+      const conHora = new Set(['Alta', 'Comunicada', 'Apuntado']);
+      cab.forEach((h, ci) => {
+        for (let r = 1; r <= filas.length; r++) {
+          const cel = ws[XLSX.utils.encode_cell({ r, c: ci })];
+          if (cel && (cel.t === 'd' || (cel.t === 'n' && filas[r - 1][h] instanceof Date))) cel.z = conHora.has(h) ? 'dd/mm/yyyy hh:mm' : 'dd/mm/yyyy';
+        }
+      });
+    }
+    XLSX.utils.book_append_sheet(wb, ws, nombre.slice(0, 31));
+  };
+  poner('Resumen', resumen, [28, 70]);
+  hojas.forEach(h => poner(h.nombre, h.filas, h.anchos));
+  Object.keys(T).forEach(t => {
+    if (!T[t]) return;
+    poner('BD_' + t, T[t].map(r => { const o = {}; Object.keys(r).forEach(k => { o[k] = _cpValor(r[k]); }); return o; }));
+  });
+  return wb;
+}
+function _cpValor(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') { const s = JSON.stringify(v); return s.length > 32000 ? s.slice(0, 32000) + '…' : s; }
+  if (typeof v === 'string' && v.length > 32000) return v.slice(0, 32000) + '…';
+  return v;
+}
+
 async function loadArchivo(force) {
   if (window._arOk && !force) return;
   const c = document.getElementById('tab-archivo');
@@ -5477,9 +5732,10 @@ async function loadArchivo(force) {
 
 function renderArchivo(c, meses) {
   c.innerHTML = '';
+  c.insertAdjacentHTML('beforeend', htmlTarjetaCopia());
 
   if (!meses.length) {
-    c.innerHTML = `<div class="empty"><span class="ei">🗄️</span><h4>Sin meses archivados</h4><p>Archiva el mes actual desde la pestaña Historial cuando lo cierres.</p></div>`;
+    c.insertAdjacentHTML('beforeend', `<div class="empty"><span class="ei">🗄️</span><h4>Sin meses archivados</h4><p>Archiva el mes actual desde la pestaña Historial cuando lo cierres.</p></div>`);
     return;
   }
 
