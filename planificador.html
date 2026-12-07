@@ -4575,31 +4575,30 @@ function cargarConfigSust() {
   };
 }
 
+// Se guardan en la tabla «ajustes» (clave 'sustituciones'; supabase/19_ajustes.sql), que
+// leen también los voluntarios en Sustituciones. (Antes iban en una fila 1970-01-01 de
+// «calendario» que la base de datos rechazaba: solo quedaban en este navegador.)
 function guardarConfigSust(cfg) {
   try { localStorage.setItem(SUST_CONFIG_KEY, JSON.stringify(cfg)); } catch(e) {}
-  // También guardar en Supabase como naviera especial con nombre config:...
-  // Usamos fecha 1970-01-01 como registro de config global
-  const valor = JSON.stringify(cfg);
-  sbGet('calendario', 'fecha=eq.1970-01-01&select=id').then(rows => {
-    if (!rows.length) {
-      // Crear fila config si no existe
-      return sbPost('calendario', [{
-        fecha: '1970-01-01', semana: 0, dia: 'Config', activo: false, estancia: valor
-      }]);
-    } else {
-      return sbPatch('calendario', 'fecha=eq.1970-01-01', { estancia: valor });
-    }
-  }).catch(() => {}); // silencioso — localStorage es el fallback
+  const valor = { ...cfg };
+  delete valor.lugares;   // los lugares tienen su propia clave
+  return sbPost('ajustes?on_conflict=clave', [{ clave: 'sustituciones', valor, actualizado: new Date().toISOString() }],
+    'resolution=merge-duplicates,return=minimal')
+    .catch(e => { toast('No se pudieron guardar los ajustes de Sustituciones: ' + e.message, 'err'); });
 }
 
 async function cargarConfigSustDesdeDB() {
   try {
-    const rows = await sbGet('calendario', 'fecha=eq.1970-01-01&select=estancia');
-    if (rows.length && rows[0].estancia) {
-      const cfg = JSON.parse(rows[0].estancia);
-      localStorage.setItem(SUST_CONFIG_KEY, JSON.stringify(cfg));
+    const rows = await sbGet('ajustes', 'clave=eq.sustituciones&select=valor');
+    if (rows.length && rows[0].valor && typeof rows[0].valor === 'object') {
+      const cfg = { ...cargarConfigSust(), ...rows[0].valor };
+      try { localStorage.setItem(SUST_CONFIG_KEY, JSON.stringify(cfg)); } catch(e) {}
       return cfg;
     }
+    // Aún no hay nada en la base de datos: se sube lo que haya guardado en este navegador
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(SUST_CONFIG_KEY) || 'null'); } catch(e) {}
+    if (local) guardarConfigSust(local);
   } catch(e) {}
   return cargarConfigSust();
 }
@@ -6155,8 +6154,7 @@ const CAL_FRANJAS = [
 const CAL_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 // ══════════════════════════════════════════════════════════════
-//  LUGARES DE LOS TURNOS — se guardan en la configuración general (fila 1970-01-01, clave
-//  «lugares»). Los voluntarios ven en el cuadrante el lugar del día con un mapa pequeño y
+//  LUGARES DE LOS TURNOS — se guardan en la tabla «ajustes» (clave «lugares»). Los voluntarios ven en el cuadrante el lugar del día con un mapa pequeño y
 //  «Cómo llegar». Cada día elige su lugar por nombre en el campo 📍; vacío = el de por defecto.
 // ══════════════════════════════════════════════════════════════
 let _LUG = null, _lugEd = null, _lugMapa = null;

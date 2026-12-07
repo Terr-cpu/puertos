@@ -337,9 +337,10 @@ const SUST_CFG = {
 // También intentar cargar desde Supabase (config guardada por el planificador)
 async function cargarCfgDesdeDB() {
   try {
-    const rows = await sbGet('calendario','fecha=eq.1970-01-01&select=estancia');
-    if (rows.length && rows[0].estancia) {
-      const dbCfg = JSON.parse(rows[0].estancia);
+    // Ajustes guardados por el planificador (tabla «ajustes», clave 'sustituciones')
+    const rows = await sbGet('ajustes','clave=eq.sustituciones&select=valor');
+    if (rows.length && rows[0].valor && typeof rows[0].valor === 'object') {
+      const dbCfg = rows[0].valor;
       // Los params de URL tienen prioridad; si no hay params, usar DB
       if (!location.search) {
         SUST_CFG.mostrarBajas       = dbCfg.mostrarBajas       ?? true;
@@ -593,13 +594,8 @@ async function cargarOferta(){
   if(!uib){uib=document.createElement('div');uib.id='uib-oferta';uib.className='user-bar';uib.style.marginBottom='.85rem';const ini=nombre.split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase();uib.innerHTML=`<div class="ubar-av">${ini}</div><div><div class="ubar-name">${nombre}</div><div class="ubar-sub">Turnos personalizados</div></div><button class="ubar-change" onclick="resetOferta()">Cambiar</button>`;wrap.parentElement.insertBefore(uib,wrap);}
   try{
     // Cargar config de sustituciones (para llavesPorTurno y visibilidad)
-    sbGet('calendario','fecha=eq.1970-01-01&select=estancia').then(rows=>{
-      if(rows.length&&rows[0].estancia){
-        try{
-          const cfg=JSON.parse(rows[0].estancia);
-          window._llavesPorTurno=cfg.llavesPorTurno||{};
-        }catch(e){}
-      }
+    sbGet('ajustes','clave=eq.sustituciones&select=valor').then(rows=>{
+      if(rows.length&&rows[0].valor&&typeof rows[0].valor==='object') window._llavesPorTurno=rows[0].valor.llavesPorTurno||{};
     }).catch(()=>{});
 
     const [oRaw,calRaw,vs]=await Promise.all([rpc('get_oferta_simple'),sbGet('v_calendario','order=fecha&activo=eq.true'),sbGet('voluntarios','nombre=ilike.'+encodeURIComponent(nombre)+'&select=id')]);
