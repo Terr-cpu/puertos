@@ -530,7 +530,7 @@ function filaTurno(t, fecha, pasado) {
 
 // Meses: el actual y los dos siguientes. MESES_ATRAS = 1 deja ver también el mes anterior
 // (activado temporalmente para revisar; volver a 0 para quitarlo).
-const MESES_ATRAS = 1;
+const MESES_ATRAS = 0;
 const MES_MIN = MESES_ATRAS ? sumaDias(hoyMadrid().slice(0, 7) + '-01', -1).slice(0, 7) : hoyMadrid().slice(0, 7), MES_MAX = sumaDias(sumaDias(hoyMadrid().slice(0, 7) + '-01', 65).slice(0, 7) + '-01', 0).slice(0, 7);
 async function irAMes(mes) {
   MES = mes;
