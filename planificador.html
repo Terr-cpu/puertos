@@ -5904,26 +5904,23 @@ const CAL_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','ago
 // ══════════════════════════════════════════════════════════════
 let _LUG = null, _lugEd = null, _lugMapa = null;
 const _LUG_CENTRO = [37.3745, -5.9935];   // Sevilla, zona del puerto
-async function _lugLeerCfg() {
-  const rows = await sbGet('calendario', 'fecha=eq.1970-01-01&select=id,estancia');
-  let cfg = {};
-  if (rows.length && rows[0].estancia) { try { cfg = JSON.parse(rows[0].estancia) || {}; } catch (e) {} }
-  else if (!rows.length) cfg = cargarConfigSust();
-  return { existe: rows.length > 0, cfg };
-}
+// Se guardan en la tabla «ajustes» (clave 'lugares'; supabase/19_ajustes.sql), no en
+// «calendario»: al guardar el calendario se rehacen todas sus filas.
+let _LUG_ERR = '';
 async function lugaresCargar() {
-  try { const { cfg } = await _lugLeerCfg(); _LUG = Array.isArray(cfg.lugares) ? cfg.lugares : []; }
-  catch (e) { _LUG = _LUG || []; }
+  try {
+    const rows = await sbGet('ajustes', 'clave=eq.lugares&select=valor');
+    _LUG = rows.length && Array.isArray(rows[0].valor) ? rows[0].valor : [];
+    _LUG_ERR = '';
+  } catch (e) {
+    _LUG = _LUG || [];
+    _LUG_ERR = 'No se pueden leer los lugares (' + e.message + '). ¿Está ejecutado supabase/19_ajustes.sql?';
+  }
   return _LUG;
 }
 async function lugaresGuardar(lista) {
-  // Se lee la configuración justo antes para no pisar otros ajustes guardados desde otro dispositivo
-  const { existe, cfg } = await _lugLeerCfg();
-  cfg.lugares = lista;
-  const valor = JSON.stringify(cfg);
-  if (existe) await sbPatch('calendario', 'fecha=eq.1970-01-01', { estancia: valor });
-  else await sbPost('calendario', [{ fecha: '1970-01-01', semana: 0, dia: 'Config', activo: false, estancia: valor }]);
-  try { localStorage.setItem(SUST_CONFIG_KEY, valor); } catch (e) {}
+  await sbPost('ajustes?on_conflict=clave', [{ clave: 'lugares', valor: lista, actualizado: new Date().toISOString() }],
+    'resolution=merge-duplicates,return=minimal');
   _LUG = lista;
 }
 function _lugCoordDeTexto(t) {
@@ -5973,6 +5970,7 @@ async function pintarLugaresAdmin() {
       <button class="btn btn-green btn-sm" onclick="lugarEditar(-1)">＋ Añadir lugar</button>
     </div>
     <p style="font-size:.72rem;color:var(--label3);margin:0 0 .4rem">Los voluntarios ven en el cuadrante, en cada día, el lugar con un mapa y el botón <b>🧭 Cómo llegar</b>. En cada día escribe el lugar en el campo <b>📍</b> (te sugiere los de esta lista); si lo dejas vacío se usa el de por defecto (★).</p>
+    ${_LUG_ERR ? `<div style="font-size:.74rem;color:var(--red,#c0392b);padding:.4rem .2rem">⚠️ ${escH(_LUG_ERR)}</div>` : ''}
     ${L_.length ? L_.map(fila).join('') : '<div style="font-size:.74rem;color:var(--label3);padding:.4rem .2rem;border-top:1px solid var(--sep)">Aún no hay lugares. Añade el primero (por ejemplo, el Muelle de las Delicias) y márcalo como por defecto.</div>'}
     <div id="lugar-editor"></div>`;
   if (_lugEd) lugarEditar(_lugEd.i, true);

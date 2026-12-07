@@ -344,12 +344,11 @@ async function sbGet(t, p) {
 }
 
 let YO = null, MES = hoyMadrid().slice(0, 7), FILTRO = 'todo', DATOS = null;
-let LUGARES = null;   // [{ nombre, nota, lat, lon, def }] — se definen en el planificador (Configurar calendario → Lugares)
+let LUGARES = null;   // [{ nombre, nota, lat, lon, def }] — se definen en el planificador (Configurar calendario → Lugares); tabla «ajustes»
 async function cargarLugares() {
   try {
-    const r = await sbGet('calendario', 'fecha=eq.1970-01-01&select=estancia');
-    const cfg = r.length && r[0].estancia ? JSON.parse(r[0].estancia) : {};
-    return Array.isArray(cfg.lugares) ? cfg.lugares : [];
+    const r = await sbGet('ajustes', 'clave=eq.lugares&select=valor');   // supabase/19_ajustes.sql
+    return r.length && Array.isArray(r[0].valor) ? r[0].valor : [];
   } catch (e) { return []; }
 }
 const normL = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
