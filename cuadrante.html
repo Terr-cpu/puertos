@@ -309,8 +309,14 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-pendrow .cq-acc{margin-top:0;flex-shrink:0}
 .cq-hoja p.cq-hoja-ctx{color:var(--label1);margin-bottom:0}
 .cq-est.cq-nuevo{background:var(--purple-soft);color:var(--purple)}
-.cq-turno.e-morado{border-left-color:var(--purple)}
-.p-morado{background:#7c3aed}
+.cq-turno.sinasig{border-style:dashed;border-left-style:solid;border-color:#b9b9c3}
+.cq-turno.sinasig.e-verde{border-left-color:var(--green-dark)}.cq-turno.sinasig.e-ambar{border-left-color:#e07b00}
+.cq-turno.sinasig.e-azul{border-left-color:var(--blue)}.cq-turno.sinasig.e-rojo{border-left-color:#d93025}
+i.hueco{background:transparent!important}
+i.hueco.p-verde{box-shadow:inset 0 0 0 1.7px #1a9648}i.hueco.p-ambar{box-shadow:inset 0 0 0 1.7px #e07b00}
+i.hueco.p-azul{box-shadow:inset 0 0 0 1.7px #0071e3}i.hueco.p-rojo{box-shadow:inset 0 0 0 1.7px #d93025}
+.cq-c.sel i.hueco{filter:brightness(1.6)}
+.cq-ley i.hueco-ley,.cq-lley i.hueco-ley{display:inline-block;width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.6px var(--label2);margin-right:.3rem;vertical-align:-1px}
 .cq-mes-nav[hidden],.cq-kpis[hidden],.cq-layout[hidden]{display:none!important}
 .cq-acciones{display:flex;flex-direction:column;gap:.8rem}
 .cq-lsec{padding:.95rem 1rem}
@@ -339,7 +345,6 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-litem .cq-turno{padding:.55rem .7rem}
 .cq-lley{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.45rem 0 .1rem;font-size:.68rem;color:var(--label3)}
 .cq-lley i{display:inline-block;width:4px;height:12px;border-radius:2px;background:var(--green-dark);margin-right:.35rem;vertical-align:-2px}
-.cq-lley i.m{background:var(--purple)}
 .cq-mispend{padding:.75rem 1rem}
 .cq-mispend summary{cursor:pointer;font-size:.8rem;font-weight:700;color:#0b4f9c;list-style:none}
 .cq-mispend summary::-webkit-details-marker{display:none}
@@ -429,8 +434,8 @@ I18N.textos({
     hCancelarT: '¿Cancelar tu apunte?', hCancelarX: 'Dejarás de estar apuntado a este turno.', hCancelarB: 'Sí, cancelar apunte',
     hDeshacerT: '¿Deshacer tu baja?', hDeshacerX: 'Vuelves al equipo de este turno, como estabas antes de comunicar la baja.', hDeshacerB: '↩︎ Sí, vuelvo al turno',
     volver: 'Volver', okApunte: '✋ Te has apuntado. Falta la confirmación del hermano responsable.', okBaja: '📤 Baja comunicada. ¡Gracias por avisar!',
-    okCancelar: 'Apunte cancelado.', okDeshacer: '↩︎ Has vuelto al turno.', errLleno: 'Este turno ya tiene 4 voluntarios apuntados.', errAccion: 'No se ha podido guardar ({e}). Inténtalo de nuevo.', lMorado: 'sin asignar',
-    plazaLibre: '1 plaza libre', oCubierto: 'Equipo cubierto: 3 de 3', oLleno4: 'Equipo lleno: 4 de 4',
+    okCancelar: 'Apunte cancelado.', okDeshacer: '↩︎ Has vuelto al turno.', errLleno: 'Este turno ya tiene 4 voluntarios apuntados.', errAccion: 'No se ha podido guardar ({e}). Inténtalo de nuevo.', lMorado: 'sin asignar (sin relleno)',
+    plazaLibre: 'Queda 1 hueco', oCubierto: 'Equipo cubierto: 3 de 3', oLleno4: 'Equipo lleno: 4 de 4',
     diaNuevo: '🆕 Día nuevo',
     tBaja: 'Comunicar una baja', sBaja: 'Tus próximos turnos',
     tApuntar: 'Apuntarme a turnos', sApuntar: 'Dónde puedes echar una mano',
@@ -438,15 +443,15 @@ I18N.textos({
     sinMios: 'No tienes turnos próximos', sinMiosSub: 'Si quieres, puedes apuntarte a algún turno.',
     irApuntar: '✋ Ver dónde apuntarme', irBaja: '📤 Comunicar una baja', verCuadrante: '📅 Ver el cuadrante completo',
     secMisPend: '⏳ Tus apuntes sin confirmar', secConf: '📋 Turnos del cuadrante', secConfSub: 'Ya tienen equipo asignado; puedes sumarte donde quede sitio.',
-    secNuevos: '🗓️ Sin asignar', pConf: '📋 Confirmados', pNuevos: '🗓️ Sin asignar', pMios: '⏳ Mis apuntes', pendT1: 'Te has apuntado a 1 turno', pendTN: 'Te has apuntado a {n} turnos', pendX: 'Falta la confirmación del hermano responsable. Cuando lo confirme, lo verás como confirmado en tu inicio.', bCancelarCorto: '✕ Cancelar', introApuntar: 'Elige un día: hay plazas libres en {n} días.', introApuntar1: 'Hay plazas libres en 1 día.', deslizaDias: 'Desliza para ver más días', masDias: 'Más días', menosDias: 'Días anteriores', diaSigAp: 'Siguiente día con plazas →', diaAntAp: '← Día anterior', leyMorado: 'Borde morado: turno aún sin equipo asignado', leyOtros: 'con equipo en el cuadrante', misPend1: '⏳ Tienes 1 apunte pendiente de confirmar', misPendN: '⏳ Tienes {n} apuntes pendientes de confirmar', sinLibres: 'Ahora mismo no hay turnos con plazas libres. ¡Gracias por estar pendiente!', van: 'Van:',
-    sinConf: 'Ahora mismo no hay plazas libres en los turnos del cuadrante.', sinNuevos: 'Ahora mismo no hay turnos sin asignar.',
+    secNuevos: '🗓️ Sin asignar', pConf: '📋 Confirmados', pNuevos: '🗓️ Sin asignar', pMios: '⏳ Mis apuntes', pendT1: 'Te has apuntado a 1 turno', pendTN: 'Te has apuntado a {n} turnos', pendX: 'Falta la confirmación del hermano responsable. Cuando lo confirme, lo verás como confirmado en tu inicio.', bCancelarCorto: '✕ Cancelar', introApuntar: 'Elige un día: hay huecos en {n} días.', introApuntar1: 'Hay huecos en 1 día.', deslizaDias: 'Desliza para ver más días', masDias: 'Más días', menosDias: 'Días anteriores', diaSigAp: 'Siguiente día con huecos →', diaAntAp: '← Día anterior', leyMorado: 'Círculo sin relleno y borde discontinuo: turno aún sin equipo asignado', leyOtros: 'con equipo en el cuadrante', misPend1: '⏳ Tienes 1 apunte pendiente de confirmar', misPendN: '⏳ Tienes {n} apuntes pendientes de confirmar', sinLibres: 'Ahora mismo no hay turnos con huecos. ¡Gracias por estar pendiente!', van: 'Van:',
+    sinConf: 'Ahora mismo no hay huecos en los turnos del cuadrante.', sinNuevos: 'Ahora mismo no hay turnos sin asignar.',
     oNadie: 'Nadie apuntado todavía', oVan1: '1 apuntado de {m}', oVanN: '{n} apuntados de {m}',
-    oLibre: 'Queda 1 plaza de refuerzo', oLleno: 'Sin plazas libres',
+    oLibre: 'Queda 1 hueco de refuerzo', oLleno: 'Sin huecos',
     bApPrimero: '✋ Apúntate · serías el primero', bApRefuerzo: '＋ Apúntate de refuerzo',
     miPend: '⏳ <b>Te has apuntado.</b> Falta la confirmación del hermano responsable.',
     hxNadie: 'Ahora mismo <b>no hay nadie apuntado</b>: serías el primero.',
     hxVan: 'Ya van {n}: {nombres}. {falta}.', hxFalta1: 'Falta 1 voluntario', hxFaltaN: 'Faltan {n} voluntarios',
-    hxRefuerzo: 'El equipo ya está completo ({nombres}). Te apuntarías <b>de refuerzo</b>, en la última plaza libre.',
+    hxRefuerzo: 'El equipo ya está completo ({nombres}). Te apuntarías <b>de refuerzo</b>, en el último hueco que queda.',
   },
   en: {
     _titulo: 'Rota · Seville Port Witnessing',
@@ -476,7 +481,7 @@ I18N.textos({
     hCancelarT: 'Cancel your sign-up?', hCancelarX: 'You will no longer be signed up for this shift.', hCancelarB: 'Yes, cancel',
     hDeshacerT: 'Undo?', hDeshacerX: 'You go back to this shift’s team, as before.', hDeshacerB: '↩︎ Yes, I’ll go',
     volver: 'Back', okApunte: '✋ You are signed up. Awaiting confirmation from the brother in charge.', okBaja: '📤 Done. Thank you for letting us know!',
-    okCancelar: 'Sign-up cancelled.', okDeshacer: '↩︎ You are back on the shift.', errLleno: 'This shift already has 4 volunteers signed up.', errAccion: 'It could not be saved ({e}). Please try again.', lMorado: 'unassigned',
+    okCancelar: 'Sign-up cancelled.', okDeshacer: '↩︎ You are back on the shift.', errLleno: 'This shift already has 4 volunteers signed up.', errAccion: 'It could not be saved ({e}). Please try again.', lMorado: 'unassigned (hollow)',
     plazaLibre: '1 place left', oCubierto: 'Team covered: 3 of 3', oLleno4: 'Team full: 4 of 4',
     diaNuevo: '🆕 New day',
     tBaja: 'I can’t make a shift', sBaja: 'Your upcoming shifts',
@@ -485,7 +490,7 @@ I18N.textos({
     sinMios: 'You have no upcoming shifts', sinMiosSub: 'If you like, you can sign up for a shift.',
     irApuntar: '✋ See where to sign up', irBaja: '📤 I can’t make a shift', verCuadrante: '📅 See the whole rota',
     secMisPend: '⏳ Your sign-ups awaiting confirmation', secConf: '📋 Shifts on the rota', secConfSub: 'They already have a team; you can join where there is room.',
-    secNuevos: '🗓️ Unassigned', pConf: '📋 Confirmed', pNuevos: '🗓️ Unassigned', pMios: '⏳ My sign-ups', pendT1: 'You have signed up for 1 shift', pendTN: 'You have signed up for {n} shifts', pendX: 'Waiting for the brother in charge to confirm. Once confirmed, it will show as confirmed on your home page.', bCancelarCorto: '✕ Cancel', introApuntar: 'Choose a day: there are free places on {n} days.', introApuntar1: 'There are free places on 1 day.', deslizaDias: 'Swipe to see more days', masDias: 'More days', menosDias: 'Earlier days', diaSigAp: 'Next day with places →', diaAntAp: '← Previous day', leyMorado: 'Purple edge: shift with no team assigned yet', leyOtros: 'team already on the rota', misPend1: '⏳ You have 1 sign-up awaiting confirmation', misPendN: '⏳ You have {n} sign-ups awaiting confirmation', sinLibres: 'Right now there are no shifts with free places. Thanks for checking!', van: 'Going:',
+    secNuevos: '🗓️ Unassigned', pConf: '📋 Confirmed', pNuevos: '🗓️ Unassigned', pMios: '⏳ My sign-ups', pendT1: 'You have signed up for 1 shift', pendTN: 'You have signed up for {n} shifts', pendX: 'Waiting for the brother in charge to confirm. Once confirmed, it will show as confirmed on your home page.', bCancelarCorto: '✕ Cancel', introApuntar: 'Choose a day: there are free places on {n} days.', introApuntar1: 'There are free places on 1 day.', deslizaDias: 'Swipe to see more days', masDias: 'More days', menosDias: 'Earlier days', diaSigAp: 'Next day with places →', diaAntAp: '← Previous day', leyMorado: 'Hollow dot and dashed edge: shift with no team assigned yet', leyOtros: 'team already on the rota', misPend1: '⏳ You have 1 sign-up awaiting confirmation', misPendN: '⏳ You have {n} sign-ups awaiting confirmation', sinLibres: 'Right now there are no shifts with free places. Thanks for checking!', van: 'Going:',
     sinConf: 'Right now there are no free places on the rota shifts.', sinNuevos: 'Right now there are no unassigned shifts.',
     oNadie: 'Nobody signed up yet', oVan1: '1 of {m} signed up', oVanN: '{n} of {m} signed up',
     oLibre: '1 backup place left', oLleno: 'No places left',
@@ -625,13 +630,14 @@ const miPendiente = t => t.van.some(v => v.voluntario_id === me() && v.pendiente
 /** Estado de un turno, para el punto de color del calendario (mismo criterio que la ficha del turno). */
 function estadoTurno(t) {
   if (t.anulado) return 'gris';
-  if (!t.enCuadrante) return 'morado';   // día nuevo: aún sin equipo en el cuadrante
   if (!t.van.length) return 'rojo';
   if (!t.van.some(v => !v.pendiente)) return 'azul';
   if (t.van.length < MIN_EQ) return 'ambar';
   if (t.van.filter(v => !v.pendiente).length < MIN_EQ) return 'azul';
   return 'verde';
 }
+/** Punto del calendario: color = cuánta gente hay; aro hueco = turno aún sin equipo asignado en el cuadrante. */
+const punto = t => `<i class="p-${estadoTurno(t)}${!t.enCuadrante && !t.anulado ? ' hueco' : ''}"></i>`;
 const pendienteDe = t => !t.anulado && t.van.some(v => v.pendiente);
 function cumple(t, fecha, hoy) {
   if (FILTRO === 'mios') return esMio(t);
@@ -694,13 +700,13 @@ function pintarCalendario(hoy) {
     const cls = ['cq-c', d ? 'con' : 'sin', f === hoy ? 'hoy' : '', f < hoy ? 'pasado' : '', mio ? 'mio' : '',
       f === SEL ? 'sel' : '', FILTRO !== 'todo' && !coincide ? 'tenue' : ''].join(' ');
     celdas.push(d
-      ? `<button type="button" class="${cls}" data-dia="${f}" aria-label="${f}"><span class="n">${n}</span><span class="puntos">${ts.map(t => `<i class="p-${estadoTurno(t)}"></i>`).join('')}</span>${d.barcos.length ? '<span class="barco">🚢</span>' : ''}</button>`
+      ? `<button type="button" class="${cls}" data-dia="${f}" aria-label="${f}"><span class="n">${n}</span><span class="puntos">${ts.map(punto).join('')}</span>${d.barcos.length ? '<span class="barco">🚢</span>' : ''}</button>`
       : `<span class="${cls}"><span class="n">${n}</span></span>`);
   }
   document.getElementById('cal').innerHTML = `
     <div class="cq-sem">${SEMANA[I18N.idioma].map(x => `<span>${x}</span>`).join('')}</div>
     <div class="cq-grid">${celdas.join('')}</div>
-    <div class="cq-ley"><span><i class="p-verde"></i>${T('lVerde')}</span><span><i class="p-ambar"></i>${T('lAmbar')}</span><span><i class="p-azul"></i>${T('lAzul')}</span><span><i class="p-rojo"></i>${T('lRojo')}</span><span><i class="p-morado"></i>${T('lMorado')}</span><span><i class="anillo"></i>${T('lMio')}</span></div>`;
+    <div class="cq-ley"><span><i class="p-verde"></i>${T('lVerde')}</span><span><i class="p-ambar"></i>${T('lAmbar')}</span><span><i class="p-azul"></i>${T('lAzul')}</span><span><i class="p-rojo"></i>${T('lRojo')}</span><span><i class="hueco-ley"></i>${T('lMorado')}</span><span><i class="anillo"></i>${T('lMio')}</span></div>`;
 }
 
 function pintarDetalle(hoy) {
@@ -789,7 +795,7 @@ function filaTurno(t, fecha, pasado, enLista) {
     const tit = [v.tiene_llave ? T('llave') : '', v.pendiente ? T('pendienteChip') : ''].filter(Boolean).join(' · ');
     return `<span class="cq-chip ${yo ? 'cq-yo' : ''} ${v.pendiente ? 'cq-pend' : ''}" title="${tit}">${v.pendiente ? '⏳ ' : ''}${v.tiene_llave ? '🔑 ' : ''}${escH(titulo(v.nombre))}${yo ? ` <i>(${T('tu')})</i>` : ''}</span>`;
   }).join('');
-  return `<div class="cq-turno e-${estadoTurno(t)} ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
+  return `<div class="cq-turno e-${estadoTurno(t)}${nuevo ? ' sinasig' : ''} ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
     <div class="cq-turno-h"><span class="cq-hora">🕒 ${escH(rangoTxt(t.rango))}</span>${estado}</div>
     ${ocup}
     ${!nombres ? '' : enLista ? `<div class="cq-van"><b>${T('van')}</b> ${t.van.map(v => (v.pendiente ? '⏳ ' : '') + escH(titulo(v.nombre)) + (v.tiene_llave ? ' 🔑' : '') + (v.voluntario_id === me() ? ` (${T('tu')})` : '')).join(', ')}</div>` : `<div class="cq-chips">${nombres}</div>`}
@@ -862,7 +868,7 @@ function pintarAcciones() {
       const dd = new Date(f + 'T12:00:00Z'), ts = libres.filter(({ d }) => d.fecha === f);
       return `<button type="button" role="tab" data-dia-ap="${f}" class="${f === DIA_AP ? 'on' : ''}" aria-selected="${f === DIA_AP}">
         <small>${escH(mayus(fS.format(dd)).replace('.', ''))}</small><b>${dd.getUTCDate()}</b><small>${escH(fM.format(dd).replace('.', ''))}</small>
-        <span class="pts">${ts.map(({ t }) => `<i class="p-${estadoTurno(t)}"></i>`).join('')}</span></button>`;
+        <span class="pts">${ts.map(({ t }) => punto(t)).join('')}</span></button>`;
     }).join('')}</div><button type="button" class="cq-dias-fl der" aria-label="${escH(T('masDias'))}">›</button></div>
       <div class="cq-dias-hint">${T('deslizaDias')} <span>→</span></div>`;
     // Tus apuntes pendientes: recuadro fijo arriba, una fila por turno con su botón para cancelar
@@ -879,7 +885,7 @@ function pintarAcciones() {
       + (fechas.length
         ? `<section class="card cq-lsec"><p class="cq-lsub">${fechas.length === 1 ? T('introApuntar1') : T('introApuntar', { n: fechas.length })}</p>${tira}
             ${porDia(delDia)}
-            ${hayMorado ? `<div class="cq-lley"><span><i class="m"></i>${T('leyMorado')}</span></div>` : ''}
+            ${hayMorado ? `<div class="cq-lley"><span><i class="hueco-ley"></i>${T('leyMorado')}</span></div>` : ''}
             <div class="cq-dianav">${ant ? `<button type="button" data-dia-ap="${ant}">${T('diaAntAp')}</button>` : '<span></span>'}${sig ? `<button type="button" data-dia-ap="${sig}">${T('diaSigAp')}</button>` : ''}</div></section>`
         : `<section class="card cq-lsec"><div class="cq-lvacio">${T('sinLibres')}</div></section>`) + pie('baja');
     const tiraEl = cont.querySelector('.cq-dias'), onEl = tiraEl?.querySelector('.on');
