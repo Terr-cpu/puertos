@@ -4973,7 +4973,8 @@ function buildBajaCard(t, uid) {
           ${anulado?'🚫 Turno anulado':resuelto?'✓ Resuelto':'⚠️ '+bajasActivas.length+' pendiente'+(bajasActivas.length!==1?'s':'')}
         </span>
         ${anulado
-          ? `<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" onclick="restaurarTurno('${dmyAIso(t.fecha)}','${t.rango}','bajas')" title="Vuelve a contar como turno normal">↩︎ Restaurar turno</button>`
+          ? `<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" onclick="restaurarTurno('${dmyAIso(t.fecha)}','${t.rango}','bajas')" title="Vuelve a contar como turno normal">↩︎ Restaurar turno</button>
+             <button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" onclick="avisarAnulacion('${dmyAIso(t.fecha)}','${t.rango}')" title="Manda un correo a los voluntarios de este turno diciendo que se ha anulado">📧 Avisar de la anulación</button>`
           : `<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem;color:var(--red)" onclick="anularTurno('${dmyAIso(t.fecha)}','${t.rango}',${presentesN},'bajas','bajas')" title="Marca el turno como no realizado: cuenta así en las estadísticas">🚫 Anular turno</button>`}
       </div>
     </div>
@@ -8114,7 +8115,8 @@ function _evCard(t) {
   }).join('') || `<span class="ev-vacio">${t.abierto ? 'Franja habilitada sin nadie — abierta en Sustituciones' : 'Sin voluntarios'}</span>`;
   const pie = [];
   if (t.solapaCon) pie.push(`<span class="ev-badge ambar" title="La franja habilitada en el calendario coincide en horas con un turno ya formado">↔ Se solapa con el turno de ${escH(t.solapaCon)}</span>`);
-  if (t.anulado) pie.push(`<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" onclick="restaurarTurno('${t.fecha}','${escH(t.rango)}','envivo')">↩︎ Restaurar turno</button>`);
+  if (t.anulado) pie.push(`<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" onclick="restaurarTurno('${t.fecha}','${escH(t.rango)}','envivo')">↩︎ Restaurar turno</button>`,
+    `<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem" data-f="${escH(t.fecha)}" data-r="${escH(t.rango)}" onclick="avisarAnulacion(this.dataset.f,this.dataset.r)" title="Manda un correo a los voluntarios de este turno diciendo que se ha anulado">📧 Avisar de la anulación</button>`);
   else if (!t.pasado && (t.atencion || t.bajas.length)) pie.push(`<button class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:.2rem .55rem;color:var(--red)" onclick="anularTurno('${t.fecha}','${escH(t.rango)}',${t.n},'${t.bajas.length ? 'bajas' : 'sin voluntarios'}','envivo')" title="Marca el turno como no realizado: cuenta así en las estadísticas">🚫 Anular turno</button>`);
   if (t.sinLlave && !t.anulado) pie.push('<span class="ev-badge ambar">🔑 Sin portador de llave</span>');
   if (t.atencion && !t.anulado) pie.push(`<button class="btn btn-navy btn-sm" style="font-size:.68rem;padding:.2rem .55rem" data-k="${escH(t.k)}" onclick="evSugerir(this.dataset.k)">👥 Sugerir sustitutos</button>`);
@@ -9669,7 +9671,48 @@ async function anularTurno(fecha, rango, presentes, motivo, vista) {
     await sbPost('turnos_no_realizados', [{ fecha, rango, motivo, planificados: presentes || 0, origen: 'anulado' }]);
     toast('Turno anulado ✓', 'ok');
     _anulRefrescar(vista);
-  } catch(e) { toast('No se pudo anular: ' + e.message, 'err'); }
+  } catch(e) { toast('No se pudo anular: ' + e.message, 'err'); return; }
+  if (presentes > 0) setTimeout(() => avisarAnulacion(fecha, rango), 400);   // pregunta antes de mandar nada
+}
+
+/**
+ * «📧 Avisar de la anulación»: correo «Turno anulado» a quienes iban a ese turno (equipo −
+ * bajas + apuntados). Solo a mano: primero enseña a quién se mandaría y si ya se avisó antes.
+ */
+async function avisarAnulacion(fecha, rango) {
+  const cuando = _evFechaCorta(fecha) + ' · ' + rango;
+  const llamar = async (extra) => {
+    const r = await fetch(SUPA_URL + '/functions/v1/notificar-email', {
+      method: 'POST', headers: { ...SB_H, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'turno_anulado', fecha, rango, ...extra }),
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error(r.status === 403 ? 'sin permiso' : 'error ' + r.status + (r.status === 400 || !j ? ' — ¿está desplegada la versión nueva de notificar-email?' : ''));
+    if (!j.destinatarios && !j.enviados) throw new Error('la función de correo es la versión antigua: vuelve a desplegar notificar-email');
+    return j;
+  };
+  let ver;
+  try { ver = await llamar({ soloVer: true }); }
+  catch (e) { toast('No se pudo preparar el aviso (' + e.message + ')', 'err'); return; }
+  if (!ver.destinatarios.length) {
+    toast(ver.sinEmail.length ? `Nadie a quien avisar por correo (sin correo guardado: ${ver.sinEmail.join(', ')})` : 'En este turno no había voluntarios a quien avisar', 'err');
+    return;
+  }
+  // ¿Ya se avisó antes? (registro de correos)
+  let previo = '';
+  try {
+    const asunto = `Turno anulado — ${rango} del ${fecha.split('-').reverse().join('/')}`;
+    const ya = await sbGet('registro_avisos', 'tipo=eq.turno_anulado&ok=eq.true&asunto=eq.' + encodeURIComponent(asunto) + '&select=ts,nombre&order=ts.desc');
+    if (ya.length) previo = `\n\n⚠️ Ya se avisó el ${new Date(ya[0].ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} a: ${[...new Set(ya.map(a => a.nombre))].join(', ')}.`;
+  } catch (e) {}
+  const msg = `¿Avisar por correo de que el turno ${cuando} se ha anulado?\n\nSe mandará a:\n• ${ver.destinatarios.join('\n• ')}`
+    + (ver.sinEmail.length ? `\n\nSin correo guardado (avísales tú): ${ver.sinEmail.join(', ')}` : '') + previo;
+  if (!confirm(msg)) return;
+  try {
+    const j = await llamar({});
+    if (j.enviados.length) toast(`📧 Aviso de anulación a ${j.enviados.join(', ')}`, 'ok');
+    if (j.sinEmail.length) toast(`Sin correo guardado: ${j.sinEmail.join(', ')}`, 'err');
+  } catch (e) { toast('No se pudo mandar el aviso (' + e.message + ')', 'err'); }
 }
 async function restaurarTurno(fecha, rango, vista) {
   if (!confirm(`¿Restaurar el turno ${_evFechaCorta(fecha)} · ${rango}? Volverá a contar como un turno normal.`)) return;
@@ -10858,6 +10901,7 @@ function _stDispoHTML() {
     todos(t) { evSugerir(t.k); },
     anular(t) { anularTurno(t.fecha, t.rango, t.n, t.bajas.length ? 'bajas' : 'sin voluntarios', 'envivo'); },
     restaurar(t) { restaurarTurno(t.fecha, t.rango, 'envivo'); },
+    avisarAnul(t) { avisarAnulacion(t.fecha, t.rango); },
     ver(t) { protoIrA(t.k); },
     abrir(t) { F.abiertas.has(t.k) ? F.abiertas.delete(t.k) : F.abiertas.add(t.k); pintar(); },
   };
@@ -10949,7 +10993,7 @@ function _stDispoHTML() {
           ${p.apuntados.length > 1 && !t.anulado ? `<button class="btn btn-green btn-sm" data-acc="aceptar" data-k="${k}">✓ Aceptar a los ${p.apuntados.length}</button>` : ''}
           ${c === 'gente' ? `<button class="btn btn-ghost btn-sm" data-acc="aviso" data-k="${k}">📋 Aviso al grupo</button>` : ''}
           ${!verSug && !t.anulado ? `<button class="btn btn-ghost btn-sm" data-acc="todos" data-k="${k}">👥 Buscar sustituto</button>` : ''}
-          ${t.anulado ? `<button class="btn btn-ghost btn-sm" data-acc="restaurar" data-k="${k}">↩︎ Restaurar turno</button>`
+          ${t.anulado ? `<button class="btn btn-ghost btn-sm" data-acc="restaurar" data-k="${k}">↩︎ Restaurar turno</button><button class="btn btn-ghost btn-sm" data-acc="avisarAnul" data-k="${k}">📧 Avisar de la anulación</button>`
             : c === 'gente' ? `<button class="btn btn-ghost btn-sm" style="color:var(--red)" data-acc="anular" data-k="${k}">🚫 Anular turno</button>` : ''}
           <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-acc="ver" data-k="${k}">Ver en Hoy →</button>
         </div>
@@ -11137,7 +11181,7 @@ function _stDispoHTML() {
   function bloqueAvisos() {
     if (AVISOS === null) return `<div class="pa-pend">📧 Aquí verás los correos que se envían a los voluntarios (confirmaciones, bajas, recordatorios…) y si llegaron bien.<br><small>${AVISOS_ERR ? 'No se ha podido leer el registro (' + escH(AVISOS_ERR) + '). ' : ''}Si es la primera vez: falta ejecutar <b>16_registro_avisos.sql</b> y volver a desplegar las funciones de correo.</small></div>`;
     if (!AVISOS || !AVISOS.length) return '<div class="pa-vacio">Todavía no se ha enviado ningún aviso</div>';
-    const TIPO = { recordatorio: '⏰ Recordatorio', turno_confirmado: '✅ Turno confirmado', turno_quitado: '↩️ Cambio de turno', baja: '📤 Baja registrada', disponibilidad: '🗓️ Disponibilidad' };
+    const TIPO = { recordatorio: '⏰ Recordatorio', turno_confirmado: '✅ Turno confirmado', turno_quitado: '↩️ Cambio de turno', baja: '📤 Baja registrada', disponibilidad: '🗓️ Disponibilidad', turno_anulado: '🚫 Turno anulado' };
     const f = window.paFiltroAvisos;
     const lista = AVISOS.filter(a => f === 'todos' || (f === 'errores' ? !a.ok : a.tipo === f)).slice(0, 8);
     const errores = AVISOS.filter(a => !a.ok).length;

@@ -14,7 +14,7 @@ create table if not exists public.registro_avisos (
   id            bigint generated always as identity primary key,
   ts            timestamptz not null default now(),
   canal         text not null default 'correo',
-  tipo          text not null,      -- baja | turno_confirmado | turno_quitado | recordatorio | disponibilidad | prueba
+  tipo          text not null,      -- baja | turno_confirmado | turno_quitado | turno_anulado | recordatorio | disponibilidad | prueba
   voluntario_id uuid,
   nombre        text,
   destino       text,

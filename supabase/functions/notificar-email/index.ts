@@ -15,6 +15,12 @@
 //      La usan el planificador al ACEPTAR un apunte o AÑADIR un sustituto (bajas y
 //      apuntes) y la app de Android. Solo el admin puede pedirla.
 //
+//   1c. Llamada directa del administrador: { accion: 'turno_anulado', fecha, rango, soloVer? }
+//      → "Turno anulado" a quienes iban a ese turno (equipo − bajas activas + apuntados,
+//      el mismo criterio que los recordatorios). Lo manda el admin a mano desde el
+//      planificador (botón «📧 Avisar de la anulación»). Con soloVer: true no envía nada,
+//      solo devuelve a quién se mandaría (para enseñarlo antes de confirmar).
+//
 //   2. Llamada directa desde disponibilidad-bloques.html al guardar con
 //      éxito: { accion: 'disponibilidad_guardada', voluntario_id, resumenTexto }
 //      — recibo de lo que ha quedado marcado. No pasa por webhook porque
@@ -170,6 +176,32 @@ function correoConfirmado(nombre: string, fecha: string, rango: string, tieneLla
         ${bloqueCuestionario()}`);
 }
 
+/** Correo "Turno anulado". */
+function correoAnulado(nombre: string, fecha: string, rango: string): string {
+  return envoltorio('🚫', 'Turno anulado', `
+        <p style="margin:0">${saludo(nombre)} Te avisamos de que este turno <b>se ha anulado</b>:</p>
+        ${tarjetaTurno(fechaLarga(fecha), rango, '#8e8e93', '#f2f2f7', '<div style="font-size:13px;font-weight:700;color:#c0392b;margin-top:4px">🚫 Anulado</div>')}
+        <p style="margin:0 0 14px;color:#48484a">No hace falta que vayas. Gracias por tu disposición.</p>`);
+}
+
+/**
+ * Quién iba a un turno: equipo − bajas activas + apuntados (baja + apunte de la misma
+ * persona = se reincorpora). Mismo criterio que recordatorios-turnos. Lógica pura.
+ */
+function presentesTurno(hist: any[], bajas: any[], refs: any[], rango: string): string[] {
+  const conBaja = new Set((bajas || []).filter((b) => b.activa && b.rango === rango).map((b) => String(b.voluntario_id)));
+  const apuntados = (refs || []).filter((r) => r.rango === rango && !r.es_dia_completo && r.voluntario_id).map((r) => String(r.voluntario_id));
+  const ap = new Set(apuntados);
+  const res: string[] = [];
+  for (const h of hist || []) {
+    const id = String(h.voluntario_id || '');
+    if (!id || h.rango !== rango || res.includes(id)) continue;
+    if (!conBaja.has(id) || ap.has(id)) res.push(id);
+  }
+  for (const id of apuntados) if (!res.includes(id)) res.push(id);
+  return res;
+}
+
 /** Último fallo al anotar en registro_avisos (se devuelve en la respuesta para poder verlo). */
 let errorRegistro = '';
 
@@ -246,6 +278,33 @@ Deno.serve(async (req) => {
         await enviarCorreo(v.email, `Turno confirmado — ${rango} del ${isoADMY(fecha)}`, correoConfirmado(v.nombre, fecha, rango, !!v.tiene_llave),
           { tipo: 'turno_confirmado', voluntario_id: v.id, nombre: v.nombre });
         enviados.push(v.nombre);   // si Resend falla, queda anotado en registro_avisos (Avisos enviados)
+      }
+      return resp(JSON.stringify({ ok: true, enviados, sinEmail }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    // ── Modo directo del admin: aviso de turno anulado (lo pide a mano desde el planificador) ──
+    if (payload?.accion === 'turno_anulado') {
+      if (!(await esAdmin(req))) return resp('no autorizado', { status: 403 });
+      const { fecha, rango } = payload;
+      if (!fecha || !rango) return resp('faltan datos', { status: 400 });
+      const [{ data: h }, { data: b }, { data: r }] = await Promise.all([
+        sb.from('historial').select('voluntario_id,rango').eq('fecha', fecha),
+        sb.from('bajas').select('voluntario_id,rango,activa').eq('fecha', fecha),
+        sb.from('refuerzos').select('voluntario_id,rango,es_dia_completo').eq('fecha', fecha),
+      ]);
+      const ids = presentesTurno(h || [], b || [], r || [], rango);
+      const filas: any[] = [];
+      if (ids.length) { const { data } = await sb.from('voluntarios').select('id,nombre,email').in('id', ids); filas.push(...(data || [])); }
+      filas.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+      const conEmail = filas.filter((v) => v.email), sinEmail = filas.filter((v) => !v.email).map((v) => v.nombre);
+      if (payload.soloVer) {
+        return resp(JSON.stringify({ ok: true, destinatarios: conEmail.map((v) => v.nombre), sinEmail }), { headers: { 'Content-Type': 'application/json' } });
+      }
+      const enviados: string[] = [];
+      for (const v of conEmail) {
+        await enviarCorreo(v.email, `Turno anulado — ${rango} del ${isoADMY(fecha)}`, correoAnulado(v.nombre, fecha, rango),
+          { tipo: 'turno_anulado', voluntario_id: v.id, nombre: v.nombre });
+        enviados.push(v.nombre);
       }
       return resp(JSON.stringify({ ok: true, enviados, sinEmail }), { headers: { 'Content-Type': 'application/json' } });
     }

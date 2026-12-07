@@ -13,13 +13,18 @@ function check(nombre, cond, detalle) {
   if (!cond) fallos++;
 }
 
-function cargar({ email = null, tieneLlave = false, usuario = { email: 'g@x.com', app_metadata: {} } } = {}) {
+function cargar({ email = null, tieneLlave = false, usuario = { email: 'g@x.com', app_metadata: {} }, tablas = null } = {}) {
   const codigo = stripTypeScriptTypes(fs.readFileSync(FUENTE, 'utf8').replace(/^import .*$/m, ''));
   const correos = [];
   const sb = { from(t) {
     const q = { t };
-    const b = { select() { return b; }, eq() { return b; }, limit() { return b; }, in(c, v) { q.in = v; return b; },
+    const b = { select() { return b; }, eq(c, v) { (q.eq = q.eq || []).push([c, v]); return b; }, limit() { return b; }, in(c, v) { q.in = v; q.inCol = c; return b; },
+      insert() { return Promise.resolve({ error: null }); },
       then(ok, ko) {
+        if (tablas) {
+          const data = (tablas[t] || []).filter(row => (q.eq || []).every(([c, v]) => row[c] === v) && (!q.in || q.in.includes(row[q.inCol])));
+          return Promise.resolve({ data, error: null }).then(ok, ko);
+        }
         const data = t === 'voluntarios' ? (q.in ? q.in.map((x, i) => ({ id: 'v' + i, nombre: String(x).startsWith('v') ? 'PEPE PEREZ' : x, email: i === 1 ? null : email, tiene_llave: tieneLlave })) : [{ email, tiene_llave: tieneLlave }]) : [];
         return Promise.resolve({ data, error: null }).then(ok, ko);
       } };
@@ -105,6 +110,30 @@ const F = '2026-09-26', R = '10:00 a 12:00';
   r = cargar({ email: 'G@X.com ' });
   await post(r.handler, { accion: 'disponibilidad_guardada', voluntario_id: 'a', nombre: 'G', resumenTexto: 'x' });
   check('el correo de la ficha se compara sin mayúsculas ni espacios', r.correos.length === 1);
+
+  // ── Turno anulado: aviso manual del admin a quienes iban ──
+  const tablas = {
+    historial: [{ voluntario_id: 'a', rango: R, fecha: F }, { voluntario_id: 'b', rango: R, fecha: F }, { voluntario_id: 'c', rango: R, fecha: F },
+                { voluntario_id: 'e', rango: '16:00 a 18:00', fecha: F }, { voluntario_id: 'a', rango: R, fecha: '2026-09-27' }],
+    bajas: [{ voluntario_id: 'b', rango: R, activa: true, fecha: F }, { voluntario_id: 'c', rango: R, activa: false, fecha: F }],
+    refuerzos: [{ voluntario_id: 'd', rango: R, es_dia_completo: false, fecha: F }, { voluntario_id: 'f', rango: null, es_dia_completo: true, fecha: F }],
+    voluntarios: [{ id: 'a', nombre: 'ANA', email: 'ana@x.com' }, { id: 'b', nombre: 'BEA', email: 'bea@x.com' }, { id: 'c', nombre: 'CARLOS', email: 'c@x.com' },
+                  { id: 'd', nombre: 'DANI', email: null }, { id: 'e', nombre: 'EVA', email: 'e@x.com' }, { id: 'f', nombre: 'FER', email: 'f@x.com' }],
+  };
+  const admin = { email: 'admin@x.com', app_metadata: { rol: 'admin' } };
+  r = cargar({ tablas, usuario: admin });
+  rr = await post(r.handler, { accion: 'turno_anulado', fecha: F, rango: R, soloVer: true });
+  let j = await rr.json();
+  check('turno_anulado soloVer → lista sin enviar (equipo − bajas + apuntados)', r.correos.length === 0 && JSON.stringify(j.destinatarios) === '["ANA","CARLOS"]' && JSON.stringify(j.sinEmail) === '["DANI"]', JSON.stringify(j));
+  rr = await post(r.handler, { accion: 'turno_anulado', fecha: F, rango: R });
+  j = await rr.json();
+  check('turno_anulado → correo «Turno anulado» a quienes iban, no a la baja ni a otras franjas',
+    r.correos.length === 2 && r.correos.every(c => /^Turno anulado — 10:00 a 12:00 del 26\/09\/2026$/.test(c.subject)) && r.correos.map(c => c.to[0]).sort().join() === 'ana@x.com,c@x.com', r.correos.map(c => c.to[0]).join());
+  check('el correo dice que no hace falta ir', /No hace falta que vayas/.test(r.correos[0].html) && /se ha anulado/.test(r.correos[0].text));
+  check('respuesta con los enviados', JSON.stringify(j.enviados) === '["ANA","CARLOS"]', JSON.stringify(j));
+  r = cargar({ tablas });
+  rr = await post(r.handler, { accion: 'turno_anulado', fecha: F, rango: R });
+  check('turno_anulado pedido por un voluntario → 403 y no se manda', rr.status === 403 && r.correos.length === 0);
 
   console.log('\n' + (fallos ? `❌ ${fallos} comprobación(es) fallida(s)` : '✅ Todas las comprobaciones OK'));
   process.exit(fallos ? 1 : 0);
