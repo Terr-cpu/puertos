@@ -211,10 +211,63 @@ main>#contenido>.gr-btn.principal{width:100%;margin-bottom:.8rem;padding:.75rem}
 .gr-form-pie{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .gr-form-pie .gr-btn.suave{margin-top:0}
 .gr-aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font:700 .82rem 'Sora',system-ui,sans-serif;padding:.65rem 1.1rem;border-radius:12px;box-shadow:var(--shadow-lg);z-index:50}
+
+/* ── v2: más compacto ── */
+.gr-hero{padding:1.1rem 1.5rem 3.6rem}
+.gr-hero .hero-icon,.gr-hero .hero-line{display:none}
+main.wrap{max-width:900px}
+.gr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.6rem}
+.gr-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;padding:.6rem .7rem;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.85);box-shadow:var(--shadow-sm);cursor:pointer;font-family:inherit;text-align:left}
+.gr-kpi b{font-size:1.25rem;font-weight:800;line-height:1.1;color:var(--navy)}
+.gr-kpi span{font-size:.64rem;color:var(--label3);font-weight:600}
+.gr-kpi.verde b{color:var(--green-dark)}.gr-kpi.ambar b{color:#c06a00}
+.gr-kpi.on{background:var(--navy);border-color:var(--navy)}.gr-kpi.on b,.gr-kpi.on span{color:#fff}
+.gr-buscar{margin-bottom:.6rem}
+.gr-rejilla{padding:.3rem;display:grid;grid-template-columns:1fr;gap:2px}
+@media(min-width:720px){.gr-rejilla{grid-template-columns:1fr 1fr}}
+.gr-r{display:flex;align-items:center;gap:.65rem;width:100%;padding:.55rem .65rem;border:none;background:none;border-radius:12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.gr-r:hover{background:var(--surface2)}
+.gr-r .gr-av{width:32px;height:32px;font-size:.62rem}
+.gr-r-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gr-r-t b{font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-r-t small{font-size:.66rem;color:var(--label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-pill{flex-shrink:0;font-size:.64rem;font-weight:800;border-radius:999px;padding:.18rem .5rem;white-space:nowrap}
+.gr-pill.verde{background:var(--green-soft);color:var(--green-dark)}.gr-pill.ambar{background:var(--amber-soft);color:#9a5500}
+.gr-fecha{width:40px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;border-radius:10px;background:var(--blue-soft);color:var(--blue);padding:.2rem 0}
+.gr-fecha b{font-size:.95rem;line-height:1.1}.gr-fecha small{font-size:.55rem;font-weight:700;text-transform:uppercase}
+.gr-fecha.grande{width:52px;padding:.35rem 0}.gr-fecha.grande b{font-size:1.25rem}
+.gr-avs{display:flex;flex-shrink:0}
+.gr-avs i{width:24px;height:24px;border-radius:50%;margin-left:-6px;border:2px solid #fff;background:linear-gradient(145deg,#0a1628,#0f3060);color:#c9a84c;font:800 .5rem 'Sora',sans-serif;display:flex;align-items:center;justify-content:center;font-style:normal}
+.gr-avs i.mas{background:var(--surface2);color:var(--label2)}
+.gr-nueva{width:100%;margin-bottom:.6rem;padding:.7rem}
+/* Hoja: abajo en el móvil, centrada en el ordenador */
+.gr-hoja{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.gr-hoja[hidden]{display:none}
+.gr-hoja-fondo{position:absolute;inset:0;background:rgba(10,22,40,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.gr-hoja-c{position:relative;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:1.1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:gr-sube .22s ease-out}
+@media(min-width:720px){.gr-hoja{align-items:center}.gr-hoja-c{border-radius:22px}}
+@keyframes gr-sube{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+body.gr-bloq{overflow:hidden}
+.gr-x{position:absolute;top:.75rem;right:.75rem;width:32px;height:32px;border-radius:50%;border:none;background:var(--surface2);font-size:.85rem;cursor:pointer;z-index:2}
+.gr-hoja-h{display:flex;align-items:center;gap:.75rem;margin:0 2.4rem .8rem 0}
+.gr-hoja-h h3{font-size:1.05rem;line-height:1.25}
+.gr-hoja-h small{display:block;font-size:.7rem;color:var(--label3);margin-top:.15rem}
+.gr-av.grande{width:46px;height:46px;font-size:.85rem}
+.gr-btn.ancho{width:100%;margin-top:.9rem}
+.gr-hoja-pie{display:flex;justify-content:space-between;gap:.5rem;margin-top:1rem}
+.gr-hoja-pie .gr-btn{margin-top:0}
+.gr-hoja .gr-form{padding:0}
+.gr-form-fila{display:flex;gap:.6rem}
+.gr-form-fila label{flex:0 0 150px}.gr-form-fila label.ancha{flex:1}
+@media(max-width:480px){.gr-form-fila{flex-direction:column;gap:0}.gr-form-fila label{flex:auto}}
+.gr-checks{max-height:none;display:grid;grid-template-columns:1fr;gap:2px}
+@media(min-width:520px){.gr-checks{grid-template-columns:1fr 1fr}}
+.gr-hoja .gr-form-pie{position:sticky;bottom:calc(-1rem - env(safe-area-inset-bottom));background:#fff;padding:.7rem 0 .2rem;margin-top:.6rem;border-top:1px solid var(--sep)}
+@media(max-width:600px){.gr-hero h1,.gr-hero>.hero-inner>p{padding:0 4.6rem}.gr-hero h1{font-size:1.1rem}}
 </style>
 </head>
 <body>
-<header class="hero" id="hero">
+<header class="hero gr-hero" id="hero">
   <div class="hero-inner">
     <div class="hero-icon">👥</div>
     <h1 data-t="titulo">Hermanos y formaciones</h1>
@@ -230,6 +283,7 @@ main>#contenido>.gr-btn.principal{width:100%;margin-bottom:.8rem;padding:.75rem}
   <div id="contenido"><div class="card"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></div></div>
   <p class="pie" data-t-html="pie">💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.</p>
 </main>
+<div class="gr-hoja" id="hoja" hidden><div class="gr-hoja-fondo" data-cerrar="1"></div><div class="gr-hoja-c" id="hoja-c" role="dialog" aria-modal="true"></div></div>
 <script>
 I18N.textos({
   es: {
@@ -251,6 +305,8 @@ I18N.textos({
     sinPermiso: 'Esta sección es solo para quien ayuda en la coordinación.', errCarga: 'No se ha podido cargar ({e}).',
     falta18: 'Falta activar esta sección: hay que ejecutar 18_formaciones.sql en Supabase.', registradaPor: 'Registrada por {n}',
     llave: 'Tiene llave', anadirA: 'Añadir a una formación', nadaFiltro: 'Nadie con este filtro.',
+    kTotal: 'hermanos', kCon: 'con formación', kSin: 'sin formación', kLlave: 'con llave',
+    desde: 'En el grupo desde {f}', cerrar: 'Cerrar', nuevaCon: '＋ Nueva formación con él', sinFormLista: 'Sin formación',
   },
   en: {
     _titulo: 'Brothers and training · Seville Port Witnessing',
@@ -271,6 +327,8 @@ I18N.textos({
     sinPermiso: 'This section is only for those who help with coordination.', errCarga: 'Could not load ({e}).',
     falta18: 'This section is not active yet: 18_formaciones.sql must be run in Supabase.', registradaPor: 'Recorded by {n}',
     llave: 'Key holder', anadirA: 'Add to a training', nadaFiltro: 'Nobody with this filter.',
+    kTotal: 'brothers', kCon: 'with training', kSin: 'without training', kLlave: 'key holders',
+    desde: 'In the group since {f}', cerrar: 'Close', nuevaCon: '＋ New training with him', sinFormLista: 'No training',
   },
 });
 I18N.selector(document.getElementById('hero'));
@@ -287,7 +345,7 @@ async function api(metodo, ruta, cuerpo, prefer) {
 }
 
 let YO = null;
-const E = { tab: 'hermanos', filtro: 'todos', q: '', abierto: null, editando: null, hermanos: [], formaciones: [], asist: [], error: '' };
+const E = { tab: 'hermanos', filtro: 'todos', q: '', abierto: null, verForm: null, editando: null, hermanos: [], formaciones: [], asist: [], error: '' };
 
 async function cargar() {
   try {
@@ -308,6 +366,9 @@ const asistentesDe = id => E.asist.filter(a => a.formacion_id === id).map(a => a
 const formacionesDe = vid => E.formaciones.filter(f => E.asist.some(a => a.formacion_id === f.id && a.voluntario_id === vid));
 const nombreDe = vid => titulo((E.hermanos.find(h => h.id === vid) || {}).nombre || '—');
 
+const ini = n => String(n || '?').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+const fmtCorta = iso => iso ? new Intl.DateTimeFormat(I18N.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(String(iso).slice(0, 10) + 'T12:00:00Z')).replace('.', '') : '';
+
 function pintar() {
   const c = document.getElementById('contenido');
   const tabs = document.getElementById('tabs');
@@ -316,75 +377,89 @@ function pintar() {
   tabs.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === E.tab));
   document.getElementById('n-hermanos').textContent = E.hermanos.length;
   document.getElementById('n-formaciones').textContent = E.formaciones.length;
-  if (E.editando) return pintarFormulario(c);
   c.innerHTML = E.tab === 'hermanos' ? htmlHermanos() : htmlFormaciones();
+  pintarHoja();
 }
 
-// ── Hermanos ──
+// ── Hermanos: contadores que filtran y una línea por hermano ──
 function htmlHermanos() {
   const q = E.q.trim().toLowerCase();
-  const conForm = E.hermanos.filter(h => h.n_formaciones > 0).length;
-  const lista = E.hermanos.filter(h => (!q || h.nombre.toLowerCase().includes(q))
-    && (E.filtro === 'todos' || (E.filtro === 'sin' ? !h.n_formaciones : h.tiene_llave)));
+  const con = E.hermanos.filter(h => h.n_formaciones > 0).length, llaves = E.hermanos.filter(h => h.tiene_llave).length;
+  const pasa = h => E.filtro === 'todos' || (E.filtro === 'sin' ? !h.n_formaciones : E.filtro === 'con' ? h.n_formaciones > 0 : h.tiene_llave);
+  const lista = E.hermanos.filter(h => (!q || h.nombre.toLowerCase().includes(q)) && pasa(h));
+  const kpi = (k, n, txt, cls) => `<button type="button" data-filtro="${k}" class="gr-kpi ${cls} ${E.filtro === k ? 'on' : ''}"><b>${n}</b><span>${txt}</span></button>`;
   return `
-    <div class="gr-resumen">${T('resumenGrupo', { n: E.hermanos.length, f: conForm, s: E.hermanos.length - conForm })}</div>
+    <div class="gr-kpis">${kpi('todos', E.hermanos.length, T('kTotal'), '')}${kpi('con', con, T('kCon'), 'verde')}${kpi('sin', E.hermanos.length - con, T('kSin'), 'ambar')}${kpi('llave', llaves, T('kLlave'), '')}</div>
     <input class="gr-buscar" id="buscar" placeholder="${escH(T('buscar'))}" value="${escH(E.q)}">
-    <div class="gr-filtros">${[['todos', 'fTodos'], ['sin', 'fSinForm'], ['llave', 'fLlave']].map(([k, t]) => `<button type="button" data-filtro="${k}" class="${E.filtro === k ? 'on' : ''}">${T(t)}</button>`).join('')}</div>
-    <div class="card gr-lista">${lista.length ? lista.map(filaHermano).join('') : `<div class="vacio">${T('nadaFiltro')}</div>`}</div>`;
-}
-function filaHermano(h) {
-  const ini = h.nombre.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
-  const abierto = E.abierto === h.id;
-  const forms = abierto ? formacionesDe(h.id) : [];
-  return `<div class="gr-h ${abierto ? 'abierto' : ''}">
-    <button type="button" class="gr-h-fila" data-abrir="${h.id}">
-      <span class="gr-av">${ini}</span>
-      <span class="gr-h-txt"><b>${escH(titulo(h.nombre))}${h.tiene_llave ? ` <span title="${T('llave')}">🔑</span>` : ''}</b>
-        <small class="${h.ultima_formacion ? '' : 'sin'}">${h.ultima_formacion ? '🎓 ' + T('ultimaForm', { f: fmtFecha(h.ultima_formacion) }) : '⚠️ ' + T('sinForm')}</small>
-        <small>${h.ultimo_turno ? T('ultimoTurno', { f: fmtFecha(h.ultimo_turno) }) : T('nuncaTurno')}</small></span>
-      <span class="gr-flecha">${abierto ? '▾' : '▸'}</span>
-    </button>
-    ${abierto ? `<div class="gr-h-det">
-      <div class="gr-det-t">${T('historial')}</div>
-      ${forms.length ? forms.map(f => `<div class="gr-det-f"><b>${escH(f.tema)}</b><span>${fmtFecha(f.fecha)}</span></div>`).join('') : `<div class="gr-det-v">${T('ningunaAun')}</div>`}
-      <button type="button" class="gr-btn suave" data-nueva-con="${h.id}">${T('nueva')}</button>
-    </div>` : ''}
-  </div>`;
+    <div class="card gr-rejilla">${lista.length ? lista.map(h => `<button type="button" class="gr-r" data-abrir="${h.id}">
+        <span class="gr-av">${ini(h.nombre)}</span>
+        <span class="gr-r-t"><b>${escH(titulo(h.nombre))}${h.tiene_llave ? ' <span title="' + escH(T('llave')) + '">🔑</span>' : ''}</b>
+          <small>${h.ultimo_turno ? T('ultimoTurno', { f: fmtCorta(h.ultimo_turno) }) : T('nuncaTurno')}</small></span>
+        ${h.ultima_formacion ? `<span class="gr-pill verde">🎓 ${fmtCorta(h.ultima_formacion)}</span>` : `<span class="gr-pill ambar">${T('sinFormLista')}</span>`}
+      </button>`).join('') : `<div class="vacio">${T('nadaFiltro')}</div>`}</div>`;
 }
 
-// ── Formaciones ──
+// ── Formaciones: una línea por formación ──
 function htmlFormaciones() {
+  const fmtM = iso => new Intl.DateTimeFormat(I18N.locale, { month: 'short', timeZone: 'UTC' }).format(new Date(String(iso).slice(0, 10) + 'T12:00:00Z')).replace('.', '');
   return `
-    <button type="button" class="gr-btn principal" data-nueva="1">${T('nueva')}</button>
-    ${E.formaciones.length ? E.formaciones.map(f => {
+    <button type="button" class="gr-btn principal gr-nueva" data-nueva="1">${T('nueva')}</button>
+    ${E.formaciones.length ? `<div class="card gr-rejilla">${E.formaciones.map(f => {
       const ids = asistentesDe(f.id);
-      return `<article class="card gr-f">
-        <div class="gr-f-h"><span class="gr-f-fecha">${fmtFecha(f.fecha)}</span><b>${escH(f.tema)}</b></div>
-        ${f.notas ? `<p class="gr-f-notas">${escH(f.notas)}</p>` : ''}
-        <div class="gr-f-sub">👥 ${T('asistieron', { n: ids.length })}${f.creado_por ? ' · ' + T('registradaPor', { n: escH(titulo(f.creado_por)) }) : ''}</div>
-        <div class="gr-chips">${ids.map(id => `<span class="gr-chip">${escH(nombreDe(id))}</span>`).join('')}</div>
-        <div class="gr-f-acc"><button type="button" class="gr-btn suave" data-editar="${f.id}">${T('editar')}</button>
-          <button type="button" class="gr-btn rojo" data-borrar="${f.id}">${T('eliminar')}</button></div>
-      </article>`;
-    }).join('') : `<div class="card"><div class="vacio">🎓<br><b>${T('sinFormaciones')}</b><br>${T('sinFormacionesSub')}</div></div>`}`;
+      return `<button type="button" class="gr-r" data-ver="${f.id}">
+        <span class="gr-fecha"><b>${String(f.fecha).slice(8, 10) * 1}</b><small>${fmtM(f.fecha)} ${String(f.fecha).slice(2, 4)}</small></span>
+        <span class="gr-r-t"><b>${escH(f.tema)}</b><small>👥 ${T('asistieron', { n: ids.length })}</small></span>
+        <span class="gr-avs">${ids.slice(0, 3).map(id => `<i>${ini(nombreDe(id))}</i>`).join('')}${ids.length > 3 ? `<i class="mas">+${ids.length - 3}</i>` : ''}</span>
+      </button>`;
+    }).join('')}</div>` : `<div class="card"><div class="vacio">🎓<br><b>${T('sinFormaciones')}</b><br>${T('sinFormacionesSub')}</div></div>`}`;
 }
 
-// ── Formulario (nueva / editar) ──
+// ── Hoja (detalle de un hermano, de una formación, o el formulario) ──
+function pintarHoja() {
+  const hoja = document.getElementById('hoja'), c = document.getElementById('hoja-c');
+  const abierta = !!(E.editando || E.abierto || E.verForm);
+  hoja.hidden = !abierta;
+  document.body.classList.toggle('gr-bloq', abierta);
+  if (!abierta) { c.innerHTML = ''; return; }
+  const cerrar = `<button type="button" class="gr-x" data-cerrar="1" aria-label="${escH(T('cerrar'))}">✕</button>`;
+  if (E.editando) { c.innerHTML = cerrar + htmlFormulario(); return; }
+  if (E.abierto) {
+    const h = E.hermanos.find(x => x.id === E.abierto); if (!h) { E.abierto = null; return pintarHoja(); }
+    const forms = formacionesDe(h.id);
+    c.innerHTML = `${cerrar}<div class="gr-hoja-h"><span class="gr-av grande">${ini(h.nombre)}</span><div><h3>${escH(titulo(h.nombre))}${h.tiene_llave ? ' 🔑' : ''}</h3>
+        <small>${h.desde ? T('desde', { f: fmtFecha(h.desde) }) + ' · ' : ''}${h.ultimo_turno ? T('ultimoTurno', { f: fmtFecha(h.ultimo_turno) }) : T('nuncaTurno')}</small></div></div>
+      <div class="gr-det-t">${T('historial')}</div>
+      ${forms.length ? forms.map(f => `<div class="gr-det-f"><b>${escH(f.tema)}</b><span>${fmtFecha(f.fecha)}</span></div>`).join('') : `<div class="gr-det-v">⚠️ ${T('ningunaAun')}</div>`}
+      <button type="button" class="gr-btn principal ancho" data-nueva-con="${h.id}">${T('nuevaCon')}</button>`;
+    return;
+  }
+  const f = E.formaciones.find(x => x.id === E.verForm); if (!f) { E.verForm = null; return pintarHoja(); }
+  const ids = asistentesDe(f.id);
+  c.innerHTML = `${cerrar}<div class="gr-hoja-h"><span class="gr-fecha grande"><b>${String(f.fecha).slice(8, 10) * 1}</b><small>${fmtFecha(f.fecha).replace(/^\d+\s*/, '')}</small></span>
+      <div><h3>${escH(f.tema)}</h3><small>👥 ${T('asistieron', { n: ids.length })}${f.creado_por ? ' · ' + T('registradaPor', { n: escH(titulo(f.creado_por)) }) : ''}</small></div></div>
+    ${f.notas ? `<p class="gr-f-notas">${escH(f.notas)}</p>` : ''}
+    <div class="gr-chips">${ids.map(id => `<span class="gr-chip">${escH(nombreDe(id))}</span>`).join('')}</div>
+    <div class="gr-hoja-pie"><button type="button" class="gr-btn rojo" data-borrar="${f.id}">${T('eliminar')}</button>
+      <button type="button" class="gr-btn principal" data-editar="${f.id}">${T('editar')}</button></div>`;
+}
+
+// ── Formulario (nueva / editar), dentro de la hoja ──
 function abrirFormulario(f, conVid) {
   E.editando = f ? { id: f.id, fecha: String(f.fecha).slice(0, 10), tema: f.tema, notas: f.notas || '', sel: new Set(asistentesDe(f.id)), q: '' }
     : { id: null, fecha: hoyMadrid(), tema: '', notas: '', sel: new Set(conVid ? [conVid] : []), q: '' };
-  E.tab = 'formaciones';
+  E.abierto = null; E.verForm = null;
   pintar();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function pintarFormulario(c) {
+function htmlFormulario() {
   const f = E.editando;
   const temas = [...new Set(E.formaciones.map(x => x.tema))];
   const q = f.q.trim().toLowerCase();
-  c.innerHTML = `<section class="card gr-form">
+  return `<section class="gr-form">
     <h3>${f.id ? T('editar') : T('nueva')}</h3>
-    <label>${T('fecha')}<input type="date" id="f-fecha" value="${f.fecha}" max="${hoyMadrid().slice(0, 4) * 1 + 1}-12-31"></label>
-    <label>${T('tema')}<input id="f-tema" list="temas" value="${escH(f.tema)}" placeholder="${escH(T('temaPh'))}"></label>
+    <div class="gr-form-fila">
+      <label>${T('fecha')}<input type="date" id="f-fecha" value="${f.fecha}" max="${hoyMadrid().slice(0, 4) * 1 + 1}-12-31"></label>
+      <label class="ancha">${T('tema')}<input id="f-tema" list="temas" value="${escH(f.tema)}" placeholder="${escH(T('temaPh'))}"></label>
+    </div>
     <datalist id="temas">${temas.map(t => `<option value="${escH(t)}">`).join('')}</datalist>
     <label>${T('notas')}<textarea id="f-notas" rows="2" placeholder="${escH(T('notasPh'))}">${escH(f.notas)}</textarea></label>
     <div class="gr-form-t">${T('asistentes')} <b id="n-sel">${T('seleccionados', { n: f.sel.size })}</b></div>
@@ -392,7 +467,7 @@ function pintarFormulario(c) {
       <button type="button" class="gr-btn suave" data-todos="1">${T('marcarTodos')}</button><button type="button" class="gr-btn suave" data-ninguno="1">${T('ninguno')}</button></div>
     <div class="gr-checks">${E.hermanos.filter(h => !q || h.nombre.toLowerCase().includes(q)).map(h => `<label class="gr-check ${f.sel.has(h.id) ? 'on' : ''}">
         <input type="checkbox" data-vid="${h.id}" ${f.sel.has(h.id) ? 'checked' : ''}> ${escH(titulo(h.nombre))}${h.n_formaciones ? '' : ' <small>· ' + T('sinForm').toLowerCase() + '</small>'}</label>`).join('')}</div>
-    <div class="gr-form-pie"><button type="button" class="gr-btn suave" data-cancelar="1">${T('cancelar')}</button>
+    <div class="gr-form-pie"><button type="button" class="gr-btn suave" data-cerrar="1">${T('cancelar')}</button>
       <button type="button" class="gr-btn principal" id="f-guardar">${T('guardar')}</button></div>
   </section>`;
 }
@@ -422,7 +497,7 @@ async function guardarFormulario(btn) {
       id = fila[0].id;
       if (f.sel.size) await api('POST', 'formacion_asistentes', [...f.sel].map(v => ({ formacion_id: id, voluntario_id: v })), 'return=minimal');
     }
-    E.editando = null;
+    E.editando = null; E.verForm = id; E.tab = 'formaciones';
     await cargar();
     pintar();
     aviso(T('guardada'));
@@ -434,7 +509,7 @@ async function guardarFormulario(btn) {
 async function borrar(id) {
   const f = E.formaciones.find(x => x.id === id); if (!f) return;
   if (!confirm(T('confirmarBorrar', { t: f.tema, f: fmtFecha(f.fecha) }))) return;
-  try { await api('DELETE', 'formaciones?id=eq.' + id, null, 'return=minimal'); await cargar(); pintar(); aviso(T('borrada')); }
+  try { await api('DELETE', 'formaciones?id=eq.' + id, null, 'return=minimal'); E.verForm = null; await cargar(); pintar(); aviso(T('borrada')); }
   catch (e) { alert(e.message); }
 }
 function aviso(txt) {
@@ -442,31 +517,32 @@ function aviso(txt) {
   document.body.appendChild(a); setTimeout(() => a.remove(), 2600);
 }
 
-// ── Eventos ──
+// ── Eventos (página y hoja) ──
 document.getElementById('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
-  if (E.editando) { leerFormulario(); E.editando = null; }
   E.tab = b.dataset.tab; pintar();
 });
-document.getElementById('contenido').addEventListener('click', e => {
-  const t = e.target;
-  const el = s => t.closest(s);
+function alPulsar(e) {
+  const t = e.target, el = s => t.closest(s);
+  if (el('[data-cerrar]')) { if (E.editando) leerFormulario(); E.editando = null; E.abierto = null; E.verForm = null; pintar(); return; }
   if (el('[data-filtro]')) { E.filtro = el('[data-filtro]').dataset.filtro; pintar(); return; }
-  if (el('[data-abrir]')) { const id = el('[data-abrir]').dataset.abrir; E.abierto = E.abierto === id ? null : id; pintar(); return; }
+  if (el('[data-abrir]')) { E.abierto = el('[data-abrir]').dataset.abrir; pintar(); return; }
+  if (el('[data-ver]')) { E.verForm = Number(el('[data-ver]').dataset.ver); pintar(); return; }
   if (el('[data-nueva-con]')) { abrirFormulario(null, el('[data-nueva-con]').dataset.nuevaCon); return; }
   if (el('[data-nueva]')) { abrirFormulario(null); return; }
   if (el('[data-editar]')) { abrirFormulario(E.formaciones.find(x => String(x.id) === el('[data-editar]').dataset.editar)); return; }
   if (el('[data-borrar]')) { borrar(Number(el('[data-borrar]').dataset.borrar)); return; }
-  if (el('[data-cancelar]')) { E.editando = null; pintar(); return; }
   if (el('[data-todos]') || el('[data-ninguno]')) {
     leerFormulario();
     const q = E.editando.q.trim().toLowerCase();
     E.hermanos.filter(h => !q || h.nombre.toLowerCase().includes(q)).forEach(h => el('[data-todos]') ? E.editando.sel.add(h.id) : E.editando.sel.delete(h.id));
-    pintar(); return;
+    pintarHoja(); return;
   }
   if (t.id === 'f-guardar') { guardarFormulario(t); return; }
-});
-document.getElementById('contenido').addEventListener('change', e => {
+}
+document.getElementById('contenido').addEventListener('click', alPulsar);
+document.getElementById('hoja').addEventListener('click', alPulsar);
+document.getElementById('hoja').addEventListener('change', e => {
   const cb = e.target.closest('[data-vid]'); if (!cb || !E.editando) return;
   cb.checked ? E.editando.sel.add(cb.dataset.vid) : E.editando.sel.delete(cb.dataset.vid);
   cb.closest('.gr-check').classList.toggle('on', cb.checked);
@@ -474,8 +550,11 @@ document.getElementById('contenido').addEventListener('change', e => {
 });
 document.getElementById('contenido').addEventListener('input', e => {
   if (e.target.id === 'buscar') { E.q = e.target.value; const pos = e.target.selectionStart; pintar(); const i = document.getElementById('buscar'); i.focus(); i.setSelectionRange(pos, pos); }
-  if (e.target.id === 'f-buscar') { leerFormulario(); E.editando.q = e.target.value; const pos = e.target.selectionStart; pintar(); const i = document.getElementById('f-buscar'); i.focus(); i.setSelectionRange(pos, pos); }
 });
+document.getElementById('hoja').addEventListener('input', e => {
+  if (e.target.id === 'f-buscar') { leerFormulario(); E.editando.q = e.target.value; const pos = e.target.selectionStart; pintarHoja(); const i = document.getElementById('f-buscar'); i.focus(); i.setSelectionRange(pos, pos); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('hoja').hidden) { if (E.editando) leerFormulario(); E.editando = E.abierto = E.verForm = null; pintar(); } });
 I18N.alCambiar(() => { if (E.editando) leerFormulario(); pintar(); });
 
 (async function () {

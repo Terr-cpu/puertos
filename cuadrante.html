@@ -147,31 +147,16 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .acceso-cuadrante small{display:block;font-size:.7rem;color:rgba(255,255,255,.65);margin-top:.12rem;line-height:1.35}
 .acceso-cuadrante .flecha{margin-left:auto;font-size:1.1rem;color:#c9a84c}
 .acceso-cuadrante:active{transform:scale(.98)}
+.acceso-grupo{background:linear-gradient(135deg,#3b2a6b,#5b3fa0)}
+.acceso-cuadrante[hidden]{display:none}
 
 /* ── Cuadrante del voluntario ── */
 .cq-mes-nav{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-top:.9rem}
 .cq-mes-nav b{color:#fff;font-size:1rem;font-weight:700;min-width:150px}
 .cq-mes-nav button{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;cursor:pointer}
 .cq-mes-nav button:disabled{opacity:.3;cursor:default}
-.cq-resumen{padding:1rem 1.1rem}
-.cq-res-t{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--label3);margin-bottom:.55rem}
-.cq-mios{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.2rem}
-.cq-mio{flex-shrink:0;display:flex;flex-direction:column;gap:.1rem;padding:.5rem .7rem;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;min-width:96px}
-.cq-mio b{font-size:.8rem}.cq-mio span{font-size:.68rem;opacity:.75}
-.cq-mio.cq-pasado{background:var(--surface2);color:var(--label3)}
-.cq-res-vacio{font-size:.82rem;color:var(--label2)}
-.cq-res-pie{font-size:.72rem;color:var(--label3);margin-top:.7rem}
 .cq-res-prep{font-size:.72rem;color:#9a5500;background:var(--amber-soft);border-radius:10px;padding:.45rem .6rem;margin-top:.55rem}
 .cq-prep-ico{font-size:1.8rem;margin-bottom:.4rem}
-.cq-filtros{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 .3rem}
-.cq-filtros button{font:600 .76rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:rgba(255,255,255,.7);color:var(--label2);border-radius:999px;padding:.42rem .85rem;cursor:pointer}
-.cq-filtros button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.cq-filtros .cq-imprimir{margin-left:auto}
-.cq-dia{margin-top:1rem;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:.9rem 1rem;scroll-margin-top:12px}
-.cq-dia.cq-es-hoy{box-shadow:0 0 0 2px var(--blue),var(--shadow-sm)}
-.cq-dia.cq-pasado{opacity:.55}
-.cq-dia-h{display:flex;align-items:center;gap:.5rem}
-.cq-dia-h b{font-size:.92rem}
 .cq-marca{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:.15rem .5rem;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
 .cq-marca.hoy{background:var(--blue);color:#fff}
 .cq-barcos{font-size:.74rem;color:var(--label2);margin-top:.25rem}
@@ -195,18 +180,69 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-chip.cq-pend.cq-yo{background:#fbf0cf;border-color:var(--gold);color:#0a1628}
 .cq-nota{margin-top:.5rem;font-size:.74rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.45rem .6rem}
 .cq-nota.suave{background:none;padding:0;color:var(--blue)}
-.cq-mio em{font-style:normal;font-size:.62rem;font-weight:700;color:#ffd86b;margin-top:.1rem}
+.cq-hero{padding:1.1rem 1.5rem 3.6rem}
+.cq-hero .hero-icon{display:none}
+.cq-hero .hero-line{display:none}
+.cq-wrap{max-width:1040px}
+.cq-kpis{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.15rem;margin-bottom:.65rem;scrollbar-width:none}
+.cq-kpis::-webkit-scrollbar{display:none}
+.cq-kpis button{flex-shrink:0;font:700 .76rem 'Sora',system-ui,sans-serif;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.85);color:var(--label1);border-radius:999px;padding:.5rem .85rem;cursor:pointer;box-shadow:var(--shadow-sm)}
+.cq-kpis button b{margin-left:.25rem;font-size:.7rem;background:var(--surface2);border-radius:999px;padding:.05rem .45rem}
+.cq-kpis button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cq-kpis button.on b{background:rgba(255,255,255,.2)}
+.cq-kpis .k-faltan b{background:var(--amber-soft);color:#9a5500}.cq-kpis .k-pend b{background:var(--blue-soft);color:var(--blue)}
+.cq-kpis .cq-imprimir{margin-left:auto}
+.cq-res-prep{margin-bottom:.65rem}
+.cq-layout{display:grid;grid-template-columns:1fr;gap:.8rem;align-items:start}
+@media(min-width:900px){.cq-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.cq-detalle{position:sticky;top:12px}}
+.cq-cal{padding:.8rem .7rem .7rem}
+.cq-sem,.cq-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cq-sem span{text-align:center;font-size:.62rem;font-weight:800;color:var(--label3);padding-bottom:.25rem}
+.cq-c{position:relative;aspect-ratio:1/1.05;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;border:1px solid transparent;background:none;padding:0}
+.cq-c .n{font-size:.82rem;font-weight:700;color:var(--label3)}
+.cq-c.con{background:var(--surface2);border-color:var(--sep);cursor:pointer}
+.cq-c.con .n{color:var(--label1)}
+.cq-c.sin .n{color:var(--label4);font-weight:500}
+.cq-c.pasado{opacity:.45}
+.cq-c.hoy .n{background:var(--blue);color:#fff;border-radius:7px;padding:0 .3rem}
+.cq-c.mio{box-shadow:inset 0 0 0 2px var(--gold);background:#fbf5e6}
+.cq-c.sel{background:var(--navy);border-color:var(--navy);box-shadow:0 4px 12px rgba(10,22,40,.25)}
+.cq-c.sel .n{color:#fff}
+.cq-c.sel.mio{box-shadow:inset 0 0 0 2px var(--gold),0 4px 12px rgba(10,22,40,.25)}
+.cq-c.tenue{opacity:.25}
+.cq-c .puntos{display:flex;gap:3px;min-height:7px}
+.cq-c .puntos i,.cq-ley i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.cq-c .barco{position:absolute;top:2px;right:3px;font-size:.55rem}
+.p-verde{background:#1a9648}.p-ambar{background:#e07b00}.p-azul{background:#0071e3}.p-rojo{background:#d93025}.p-gris{background:#aeaeb2}
+.cq-ley{display:flex;flex-wrap:wrap;gap:.35rem .8rem;justify-content:center;margin-top:.7rem;font-size:.64rem;color:var(--label3)}
+.cq-ley i{margin-right:.25rem;vertical-align:-1px}
+.cq-ley i.anillo{background:#fbf5e6;box-shadow:inset 0 0 0 1.5px var(--gold);width:10px;height:10px;border-radius:3px}
+.cq-det{padding:.9rem 1rem}
+.cq-det-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.2rem}
+.cq-det-t{flex:1;min-width:0;text-align:center}
+.cq-det-t b{font-size:.95rem}
+.cq-det-t .cq-marca{margin-left:.35rem;vertical-align:2px}
+.cq-flecha{width:34px;height:34px;flex-shrink:0;border-radius:10px;border:1px solid var(--sep);background:var(--surface2);font-size:1.2rem;font-weight:700;color:var(--navy);cursor:pointer}
+.cq-flecha:disabled{opacity:.3;cursor:default}
+.cq-print{display:none}
 @media print{
+  .cq-layout,.cq-kpis,.cq-res-prep{display:none!important}
+  .cq-print{display:block}
+  .cq-print h2{font-size:1rem;margin:.5rem 0}
+  .cq-print table{width:100%;border-collapse:collapse;font-size:.72rem}
+  .cq-print th,.cq-print td{border:1px solid #ccc;padding:.25rem .4rem;text-align:left;vertical-align:top}
+
   body{background:#fff}
   .hero{padding:1rem;background:#0a1628;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cq-mes-nav button,.cq-filtros,.auth-barra,.idioma-sel,.cq-apuntate,.pie,.cq-resumen{display:none!important}
   .wrap{margin-top:0;max-width:none}
   .cq-dia{break-inside:avoid;box-shadow:none;border:1px solid #ddd;backdrop-filter:none;opacity:1!important}
 }
+@media(max-width:600px){.cq-hero h1,.cq-hero>.hero-inner>p{padding:0 4.6rem}.cq-hero h1{font-size:1.15rem}}
 </style>
 </head>
 <body>
-<header class="hero" id="hero">
+<header class="hero cq-hero" id="hero">
   <div class="hero-inner">
     <div class="hero-icon">📅</div>
     <h1 data-t="titulo">Cuadrante</h1>
@@ -219,15 +255,14 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
     </div>
   </div>
 </header>
-<main class="wrap">
-  <section class="card cq-resumen" id="resumen"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></section>
-  <div class="cq-filtros" id="filtros" hidden>
-    <button type="button" data-f="todo" class="on" data-t="fTodo">Todo el mes</button>
-    <button type="button" data-f="mios" data-t="fMios">Mis turnos</button>
-    <button type="button" data-f="faltan" data-t="fFaltan">Faltan voluntarios</button>
-    <button type="button" class="cq-imprimir" onclick="window.print()" data-t="imprimir">🖨️ Imprimir</button>
+<main class="wrap cq-wrap">
+  <div class="cq-kpis" id="filtros" hidden></div>
+  <div id="resumen"><div class="card"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></div></div>
+  <div class="cq-layout" id="layout" hidden>
+    <section class="card cq-cal" id="cal"></section>
+    <section class="cq-detalle" id="detalle"></section>
   </div>
-  <div id="dias"></div>
+  <div id="imprimible" class="cq-print"></div>
   <p class="pie" data-t-html="pie">💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.</p>
 </main>
 <script>
@@ -249,6 +284,10 @@ I18N.textos({
     notaUno: 'Se ha apuntado 1 voluntario, pero <b>falta la confirmación</b> del hermano responsable.',
     notaVarios: 'Se han apuntado {n} voluntarios, pero <b>falta la confirmación</b> del hermano responsable.',
     notaAlgunos: '⏳ Pendiente de confirmar: {nombres}.', pendienteTu: 'pendiente de confirmar',
+    kMios: 'Mis turnos', kFaltan: 'Faltan voluntarios', kPend: 'Por confirmar', kTodo: 'Todo el mes',
+    lVerde: 'completo', lAmbar: 'faltan', lAzul: 'por confirmar', lRojo: 'sin nadie', lMio: 'tu turno',
+    sinTurnosDia: 'Este día no hay turnos.', diaAnt: 'Día anterior con turnos', diaSig: 'Siguiente día con turnos',
+    semana: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], pTurno: 'Turno', pVan: 'Van', pEstado: 'Estado',
   },
   en: {
     _titulo: 'Rota · Seville Port Witnessing',
@@ -267,10 +306,16 @@ I18N.textos({
     notaUno: '1 volunteer has signed up, but the brother in charge <b>still has to confirm</b> the shift.',
     notaVarios: '{n} volunteers have signed up, but the brother in charge <b>still has to confirm</b> the shift.',
     notaAlgunos: '⏳ Awaiting confirmation: {nombres}.', pendienteTu: 'awaiting confirmation',
+    kMios: 'My shifts', kFaltan: 'Volunteers needed', kPend: 'To confirm', kTodo: 'Whole month',
+    lVerde: 'complete', lAmbar: 'short', lAzul: 'to confirm', lRojo: 'nobody', lMio: 'your shift',
+    sinTurnosDia: 'No shifts on this day.', diaAnt: 'Previous day with shifts', diaSig: 'Next day with shifts',
+    semana: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], pTurno: 'Shift', pVan: 'Going', pEstado: 'Status',
   },
 });
 I18N.selector(document.getElementById('hero'));
 const MIN_EQ = 3;
+const SEMANA = { es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] };
+let SEL = null;   // día seleccionado (yyyy-mm-dd)
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const titulo = s => String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -341,57 +386,113 @@ const me = () => YO?.voluntario?.id;
 const esMio = t => t.van.some(v => v.voluntario_id === me());
 const miPendiente = t => t.van.some(v => v.voluntario_id === me() && v.pendiente);
 
+/** Estado de un turno, para el punto de color del calendario (mismo criterio que la ficha del turno). */
+function estadoTurno(t) {
+  if (t.anulado) return 'gris';
+  if (!t.van.length) return 'rojo';
+  if (!t.van.some(v => !v.pendiente)) return 'azul';
+  if (t.van.length < MIN_EQ) return 'ambar';
+  return 'verde';
+}
+const pendienteDe = t => !t.anulado && t.van.some(v => v.pendiente);
+function cumple(t, fecha, hoy) {
+  if (FILTRO === 'mios') return esMio(t);
+  if (FILTRO === 'faltan') return !t.anulado && t.van.length < MIN_EQ && fecha >= hoy;
+  if (FILTRO === 'pend') return pendienteDe(t) && fecha >= hoy;
+  return true;
+}
+
 function pintar() {
   const T = I18N.t;
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const nombreMes = fmtMes.format(new Date(MES + '-15T12:00:00Z'));
   document.getElementById('mes-txt').textContent = mayus(nombreMes);
-  const res = document.getElementById('resumen'), cont = document.getElementById('dias'), fil = document.getElementById('filtros');
+  const res = document.getElementById('resumen'), fil = document.getElementById('filtros'), lay = document.getElementById('layout');
   if (!DATOS) return;
   if (DATOS.error) {
-    res.innerHTML = `<div class="vacio">${T('errCarga', { e: escH(DATOS.error) })}<br><a href="#" onclick="location.reload();return false">${T('reintentar')}</a></div>`;
-    cont.innerHTML = ''; fil.hidden = true; return;
+    res.innerHTML = `<div class="card"><div class="vacio">${T('errCarga', { e: escH(DATOS.error) })}<br><a href="#" onclick="location.reload();return false">${T('reintentar')}</a></div></div>`;
+    fil.hidden = true; lay.hidden = true; return;
   }
-  const hoy = hoyMadrid(), manana = sumaDias(hoy, 1);
+  const hoy = hoyMadrid();
   if (!DATOS.dias.length) {
-    res.innerHTML = `<div class="vacio"><div class="cq-prep-ico">🛠️</div><b>${T('preparando', { mes: nombreMes.split(' ')[0] })}</b><br>${T('preparandoSub')}</div>`;
-    cont.innerHTML = ''; fil.hidden = true; return;
+    res.innerHTML = `<div class="card"><div class="vacio"><div class="cq-prep-ico">🛠️</div><b>${T('preparando', { mes: nombreMes.split(' ')[0] })}</b><br>${T('preparandoSub')}</div></div>`;
+    fil.hidden = true; lay.hidden = true; document.getElementById('imprimible').innerHTML = ''; return;
   }
-  fil.hidden = false;
-  fil.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === FILTRO));
-  // Resumen: mis turnos del mes y totales
-  const fmtCorto = new Intl.DateTimeFormat(I18N.locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-  const mios = [];
-  let nTurnos = 0, nFaltan = 0;
+  // Contadores, que también filtran
+  let nMios = 0, nFaltan = 0, nPend = 0;
   DATOS.dias.forEach(d => d.turnos.forEach(t => {
     if (t.anulado) return;
-    nTurnos++;
+    if (esMio(t)) nMios++;
     if (t.van.length < MIN_EQ && d.fecha >= hoy) nFaltan++;
-    if (esMio(t)) mios.push({ d, t });
+    if (pendienteDe(t) && d.fecha >= hoy) nPend++;
   }));
-  res.innerHTML = `
-    <div class="cq-res-t">${T('tusTurnos')}</div>
-    ${mios.length ? `<div class="cq-mios">${mios.map(({ d, t }) => `<a class="cq-mio ${d.fecha < hoy ? 'cq-pasado' : ''}" href="#d-${d.fecha}">
-        <b>${mayus(fmtCorto.format(new Date(d.fecha + 'T12:00:00Z'))).replace('.', '')}</b><span>${escH(rangoTxt(t.rango))}</span>${miPendiente(t) ? `<em>⏳ ${T('pendienteTu')}</em>` : ''}</a>`).join('')}</div>`
-      : `<div class="cq-res-vacio">${T('ningunoTuyo')}</div>`}
-    <div class="cq-res-pie">${T('resumenMes', { d: DATOS.dias.length, t: nTurnos, f: nFaltan })}</div>
-    ${DATOS.ocultos ? `<div class="cq-res-prep">🛠️ ${T('preparandoParte', { n: DATOS.ocultos })}</div>` : ''}`;
-  // Días
+  fil.hidden = false;
+  fil.innerHTML = [['todo', '📅', T('kTodo'), ''], ['mios', '⭐', T('kMios'), nMios], ['faltan', '🟠', T('kFaltan'), nFaltan], ['pend', '⏳', T('kPend'), nPend]]
+    .map(([k, ico, txt, n]) => `<button type="button" data-f="${k}" class="${FILTRO === k ? 'on' : ''} k-${k}">${ico} ${txt}${n !== '' ? ` <b>${n}</b>` : ''}</button>`).join('')
+    + `<button type="button" class="cq-imprimir" onclick="window.print()" title="${escH(T('imprimir'))}">🖨️</button>`;
+  res.innerHTML = DATOS.ocultos ? `<div class="cq-res-prep">🛠️ ${T('preparandoParte', { n: DATOS.ocultos })}</div>` : '';
+  lay.hidden = false;
+  // Día seleccionado: el que estaba, o hoy, o el siguiente con turnos (que cumpla el filtro)
+  const conTurnos = DATOS.dias.filter(d => d.turnos.some(t => cumple(t, d.fecha, hoy)));
+  if (!SEL || SEL.slice(0, 7) !== MES || !DATOS.dias.some(d => d.fecha === SEL))
+    SEL = (conTurnos.find(d => d.fecha >= hoy) || conTurnos[0] || DATOS.dias.find(d => d.fecha >= hoy) || DATOS.dias[0]).fecha;
+  pintarCalendario(hoy);
+  pintarDetalle(hoy);
+  pintarImprimible();
+}
+
+function pintarCalendario(hoy) {
+  const T = I18N.t;
+  const porFecha = new Map(DATOS.dias.map(d => [d.fecha, d]));
+  const primero = new Date(MES + '-01T12:00:00Z');
+  const hueco = (primero.getUTCDay() + 6) % 7;                    // lunes = 0
+  const nDias = new Date(Date.UTC(primero.getUTCFullYear(), primero.getUTCMonth() + 1, 0)).getUTCDate();
+  const celdas = Array.from({ length: hueco }, () => '<span class="cq-c vacia"></span>');
+  for (let n = 1; n <= nDias; n++) {
+    const f = MES + '-' + String(n).padStart(2, '0'), d = porFecha.get(f);
+    const ts = d ? d.turnos : [];
+    const mio = ts.some(esMio), coincide = ts.some(t => cumple(t, f, hoy));
+    const cls = ['cq-c', d ? 'con' : 'sin', f === hoy ? 'hoy' : '', f < hoy ? 'pasado' : '', mio ? 'mio' : '',
+      f === SEL ? 'sel' : '', FILTRO !== 'todo' && !coincide ? 'tenue' : ''].join(' ');
+    celdas.push(d
+      ? `<button type="button" class="${cls}" data-dia="${f}" aria-label="${f}"><span class="n">${n}</span><span class="puntos">${ts.map(t => `<i class="p-${estadoTurno(t)}"></i>`).join('')}</span>${d.barcos.length ? '<span class="barco">🚢</span>' : ''}</button>`
+      : `<span class="${cls}"><span class="n">${n}</span></span>`);
+  }
+  document.getElementById('cal').innerHTML = `
+    <div class="cq-sem">${SEMANA[I18N.idioma].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="cq-grid">${celdas.join('')}</div>
+    <div class="cq-ley"><span><i class="p-verde"></i>${T('lVerde')}</span><span><i class="p-ambar"></i>${T('lAmbar')}</span><span><i class="p-azul"></i>${T('lAzul')}</span><span><i class="p-rojo"></i>${T('lRojo')}</span><span><i class="anillo"></i>${T('lMio')}</span></div>`;
+}
+
+function pintarDetalle(hoy) {
+  const T = I18N.t;
+  const d = DATOS.dias.find(x => x.fecha === SEL);
   const fmtDia = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const filtrar = t => FILTRO === 'mios' ? esMio(t) : FILTRO === 'faltan' ? (!t.anulado && t.van.length < MIN_EQ) : true;
-  const dias = DATOS.dias.map(d => ({ ...d, turnos: d.turnos.filter(filtrar) }))
-    .filter(d => d.turnos.length && (FILTRO !== 'faltan' || d.fecha >= hoy));
-  if (!dias.length) { cont.innerHTML = `<div class="card"><div class="vacio">${T('nadaFiltro')}</div></div>`; return; }
-  cont.innerHTML = dias.map(d => {
-    const pasado = d.fecha < hoy;
-    const marca = d.fecha === hoy ? `<span class="cq-marca hoy">${T('hoy')}</span>` : d.fecha === manana ? `<span class="cq-marca">${T('manana')}</span>` : '';
-    const barcos = d.barcos.length ? `<div class="cq-barcos">🚢 ${d.barcos.map(escH).join(' · ')}</div>` : '';
-    return `<section class="cq-dia ${pasado ? 'cq-pasado' : ''} ${d.fecha === hoy ? 'cq-es-hoy' : ''}" id="d-${d.fecha}">
-      <div class="cq-dia-h"><b>${mayus(fmtDia.format(new Date(d.fecha + 'T12:00:00Z')))}</b>${marca}</div>
-      ${barcos}
-      ${d.turnos.map(t => filaTurno(t, d.fecha, pasado)).join('')}
-    </section>`;
-  }).join('');
+  const navegables = DATOS.dias.filter(x => x.turnos.some(t => cumple(t, x.fecha, hoy))).map(x => x.fecha);
+  const ant = [...navegables].reverse().find(f => f < SEL), sig = navegables.find(f => f > SEL);
+  const marca = SEL === hoy ? `<span class="cq-marca hoy">${T('hoy')}</span>` : SEL === sumaDias(hoy, 1) ? `<span class="cq-marca">${T('manana')}</span>` : '';
+  document.getElementById('detalle').innerHTML = `<div class="card cq-det">
+    <div class="cq-det-h">
+      <button type="button" class="cq-flecha" ${ant ? `data-dia="${ant}"` : 'disabled'} title="${escH(T('diaAnt'))}">‹</button>
+      <div class="cq-det-t"><b>${mayus(fmtDia.format(new Date(SEL + 'T12:00:00Z')))}</b>${marca}
+        ${d && d.barcos.length ? `<div class="cq-barcos">🚢 ${d.barcos.map(escH).join(' · ')}</div>` : ''}</div>
+      <button type="button" class="cq-flecha" ${sig ? `data-dia="${sig}"` : 'disabled'} title="${escH(T('diaSig'))}">›</button>
+    </div>
+    ${d && d.turnos.length ? d.turnos.map(t => filaTurno(t, SEL, SEL < hoy)).join('') : `<div class="vacio">${T('sinTurnosDia')}</div>`}
+  </div>`;
+}
+
+/** Versión para imprimir: una tabla compacta con todo el mes. */
+function pintarImprimible() {
+  const T = I18N.t;
+  const fmt = new Intl.DateTimeFormat(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const filas = [];
+  DATOS.dias.forEach(d => d.turnos.forEach((t, i) => filas.push(`<tr>
+    <td>${i ? '' : mayus(fmt.format(new Date(d.fecha + 'T12:00:00Z'))).replace('.', '')}</td><td>${escH(rangoTxt(t.rango))}</td>
+    <td>${t.van.map(v => (v.pendiente ? '⏳ ' : '') + (v.tiene_llave ? '🔑 ' : '') + escH(titulo(v.nombre))).join(', ') || '—'}</td>
+    <td>${t.anulado ? T('anulado') : !t.van.length ? T('sinNadie') : t.van.length < MIN_EQ ? T('faltanN', { n: MIN_EQ - t.van.length }) : '✓'}</td></tr>`)));
+  document.getElementById('imprimible').innerHTML = `<h2>${escH(document.getElementById('mes-txt').textContent)}</h2>
+    <table><thead><tr><th></th><th>${T('pTurno')}</th><th>${T('pVan')}</th><th>${T('pEstado')}</th></tr></thead><tbody>${filas.join('')}</tbody></table>`;
 }
 
 const rangoTxt = r => I18N.idioma === 'en' ? r.replace(' a ', ' – ') : r;
@@ -434,8 +535,8 @@ async function irAMes(mes) {
   document.getElementById('mes-ant').disabled = MES <= MES_MIN;
   document.getElementById('mes-sig').disabled = MES >= MES_MAX;
   DATOS = null;
-  document.getElementById('resumen').innerHTML = `<div class="vacio"><div class="spinner"></div>${I18N.t('cargando')}</div>`;
-  document.getElementById('dias').innerHTML = '';
+  document.getElementById('resumen').innerHTML = `<div class="card"><div class="vacio"><div class="spinner"></div>${I18N.t('cargando')}</div></div>`;
+  document.getElementById('layout').hidden = true;
   pintar();
   try { DATOS = await cargarMes(mes); } catch (e) { DATOS = { error: e.message }; }
   if (mes === MES) pintar();
@@ -444,7 +545,15 @@ document.getElementById('mes-ant').onclick = () => irAMes(sumaDias(MES + '-01', 
 document.getElementById('mes-sig').onclick = () => irAMes(sumaDias(MES + '-01', 32).slice(0, 7));
 document.getElementById('filtros').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
-  FILTRO = b.dataset.f; pintar();
+  FILTRO = FILTRO === b.dataset.f && b.dataset.f !== 'todo' ? 'todo' : b.dataset.f;
+  SEL = null;   // saltar al primer día que cumpla el filtro
+  pintar();
+});
+document.getElementById('layout').addEventListener('click', e => {
+  const b = e.target.closest('[data-dia]'); if (!b) return;
+  SEL = b.dataset.dia;
+  pintarCalendario(hoyMadrid()); pintarDetalle(hoyMadrid());
+  if (window.innerWidth < 900) document.getElementById('detalle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
 I18N.alCambiar(pintar);
 
