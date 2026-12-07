@@ -217,11 +217,11 @@ details.cuenta[open]>summary::after{transform:rotate(90deg)}
     <div class="sec-t" data-t="proximo">Tu próximo turno</div>
     <div class="card prox" id="prox"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></div>
   <div class="atajos">
-    <a class="atajo" href="cuadrante.html#mios">
+    <a class="atajo" href="cuadrante.html#baja">
       <span class="ico" style="background:var(--red-soft)">📤</span>
       <b data-t="baja">Comunicar una baja</b><small data-t="bajaSub">No puedo ir a un turno</small>
     </a>
-    <a class="atajo" href="cuadrante.html#faltan">
+    <a class="atajo" href="cuadrante.html#apuntar">
       <span class="ico" style="background:var(--green-soft)">✋</span>
       <b data-t="apuntarme">Apuntarme a turnos</b><small data-t="apuntarmeSub">Ver dónde faltan voluntarios</small>
     </a>
@@ -384,7 +384,7 @@ function pintarTurnos() {
   }
   const { mios, hoy, me } = DATOS;
   if (!mios.length) {
-    cont.innerHTML = `<div class="vacio">${T('sinTurnos')}<br><a href="cuadrante.html#faltan">${T('verFaltan')}</a></div>`;
+    cont.innerHTML = `<div class="vacio">${T('sinTurnos')}<br><a href="cuadrante.html#apuntar">${T('verFaltan')}</a></div>`;
     return;
   }
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'short', timeZone: 'UTC' });
@@ -666,7 +666,7 @@ pintarTurnos = function () {
     return mensaje(`${T('errTurnos', { e: escH(DATOS.detalle) })}<br><a href="#" onclick="location.reload();return false">${T('reintentar')}</a>`);
   }
   const { mios, hoy, me } = DATOS;
-  if (!mios.length) { mensaje(''); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#faltan">${T('sinTurnosBtn')}</a></div>`; return; }
+  if (!mios.length) { mensaje(''); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#apuntar">${T('sinTurnosBtn')}</a></div>`; return; }
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'short', timeZone: 'UTC' });
   const fmtDia = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', timeZone: 'UTC' });
   const fmtLargo = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -712,9 +712,9 @@ pintarTurnos = function () {
         ${lg ? `<a class="ir" href="${urlLlegar(lg)}" target="_blank" rel="noopener">🧭 ${T('comoLlegar')}</a>` : ''}
         <button type="button" class="${lg ? 'cal2' : ''}" onclick="abrirCalendario('${sig.fecha}','${escH(sig.rango)}')">${lg ? T('alCalCorto') : T('alCal')}</button>
       </div>
-      <a class="prox-baja" href="cuadrante.html#dia=${sig.fecha}">${T('bajaEste')}</a>`;
+      <a class="prox-baja" href="cuadrante.html#baja">${T('bajaEste')}</a>`;
     montarMapa(lg);
-  } else { prox.hidden = false; prox.classList.remove('lleno'); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#faltan">${T('sinTurnosBtn')}</a></div>`; }
+  } else { prox.hidden = false; prox.classList.remove('lleno'); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#apuntar">${T('sinTurnosBtn')}</a></div>`; }
   // ── El resto de mis turnos ──
   const resto = mios.filter(x => x !== sig);
   document.getElementById('resto-t').hidden = !resto.length;

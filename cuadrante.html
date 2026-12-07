@@ -160,8 +160,10 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-marca{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:.15rem .5rem;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
 .cq-marca.hoy{background:var(--blue);color:#fff}
 .cq-barcos{font-size:.74rem;color:var(--label2);margin-top:.25rem}
-.cq-turno{margin-top:.65rem;padding:.65rem .75rem;border-radius:14px;background:var(--surface2);border-left:4px solid var(--label4)}
-.cq-turno.cq-mio-t{background:#fff;border-left-color:var(--navy);box-shadow:0 0 0 1px var(--sep)}
+.cq-turno{margin-top:.65rem;padding:.65rem .75rem;border-radius:14px;background:#fff;border:1px solid var(--sep);border-left:4px solid var(--label4);box-shadow:0 1px 3px rgba(10,22,40,.05)}
+.cq-turno.e-verde{border-left-color:var(--green-dark)}.cq-turno.e-ambar{border-left-color:#e07b00}
+.cq-turno.e-azul{border-left-color:var(--blue)}.cq-turno.e-rojo{border-left-color:#d93025}
+.cq-turno.cq-mio-t{border-color:rgba(10,22,40,.25);border-left-color:var(--navy)}
 .cq-turno.cq-anulado{opacity:.6}
 .cq-turno-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .cq-hora{font-size:.88rem;font-weight:700}
@@ -294,7 +296,35 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-mipend{margin-top:.55rem;font-size:.76rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.55rem .7rem}
 .cq-mipend .cq-acc{margin-top:.45rem}
 .cq-hoja p.cq-hoja-ctx{color:var(--label1);margin-bottom:0}
-@media print{.cq-acc,.cq-mibaja,.cq-mipend{display:none!important}}
+.cq-est.cq-nuevo{background:var(--purple-soft);color:var(--purple)}
+.cq-turno.e-morado{border-left-color:var(--purple)}
+.p-morado{background:#7c3aed}
+.cq-mes-nav[hidden],.cq-kpis[hidden],.cq-layout[hidden]{display:none!important}
+.cq-acciones{display:flex;flex-direction:column;gap:.8rem}
+.cq-lsec{padding:.95rem 1rem}
+.cq-lsec>.cq-lsub:first-child{margin-top:0}
+.cq-lsec>.cq-litem:first-child{margin-top:0}
+.cq-lsec h2{font-size:.95rem;font-weight:800;margin:0}
+.cq-lsub{font-size:.76rem;color:var(--label2);line-height:1.45;margin:.25rem 0 .2rem}
+.cq-litem{margin-top:.85rem}
+.cq-litem .cq-turno{margin-top:.35rem}
+.cq-lfecha{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.cq-lfecha b{font-size:.82rem}
+.cq-lfecha span{font-size:.7rem;color:var(--label3)}
+.cq-lvacio{font-size:.78rem;color:var(--label3);padding:.7rem 0 .2rem}
+.cq-lsolo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.3rem;padding:1.5rem 1.2rem}
+.cq-lsolo .pv-ico{width:48px;height:48px;border-radius:14px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:.3rem}
+.cq-lsolo b{font-size:.98rem}
+.cq-lsolo small{font-size:.78rem;color:var(--label3);line-height:1.45;max-width:300px}
+.cq-lbtn{margin-top:.8rem;background:var(--green-dark);color:#fff;text-decoration:none;font-weight:700;font-size:.84rem;padding:.7rem 1.3rem;border-radius:12px}
+.cq-pest{position:sticky;top:.5rem;z-index:5;display:flex;gap:.35rem;padding:.3rem;border-radius:16px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--shadow-sm);border:1px solid var(--sep)}
+.cq-pest button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.2rem;font:700 .7rem 'Sora',system-ui,sans-serif;line-height:1.2;border:none;background:none;color:var(--label2);border-radius:12px;padding:.5rem .25rem;cursor:pointer}
+.cq-pest button b{font-size:1.05rem;font-weight:800;color:var(--label1)}
+.cq-pest button.on{background:var(--navy);color:#fff}
+.cq-pest button.on b{color:#fff}
+.cq-lpie{display:flex;flex-direction:column;align-items:center;gap:.55rem;margin-top:.2rem}
+.cq-lpie a{font-size:.8rem;font-weight:700;color:var(--blue);text-decoration:none}
+@media print{.cq-acc,.cq-mibaja,.cq-mipend,.cq-acciones{display:none!important}}
 </style>
 </head>
 <body>
@@ -318,6 +348,7 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
     <section class="card cq-cal" id="cal"></section>
     <section class="cq-detalle" id="detalle"></section>
   </div>
+  <div id="acciones" class="cq-acciones" hidden></div>
   <div id="imprimible" class="cq-print"></div>
   <p class="pie" data-t-html="pie">💬 Para cualquier duda o consulta, puedes ponerte en contacto<br>con el hermano Manuel Fernández.</p>
 </main>
@@ -341,7 +372,7 @@ I18N.textos({
     notaVarios: 'Se han apuntado {n} voluntarios, pero <b>falta la confirmación</b> del hermano responsable.',
     notaAlgunos: '⏳ Pendiente de confirmar: {nombres}.', pendienteTu: 'pendiente de confirmar',
     kMios: 'Mis turnos', kFaltan: 'Faltan voluntarios', kPend: 'Por confirmar', kTodo: 'Todo el mes',
-    lVerde: 'completo', lAmbar: 'faltan', lAzul: 'por confirmar', lRojo: 'sin nadie', lMio: 'tu turno',
+    lVerde: 'cubierto', lAmbar: 'faltan', lAzul: 'por confirmar', lRojo: 'sin nadie', lMio: 'tu turno',
     sinTurnosDia: 'Este día no hay turnos.', diaAnt: 'Día anterior con turnos', diaSig: 'Siguiente día con turnos',
     semana: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], pTurno: 'Turno', pVan: 'Van', pEstado: 'Estado',
     comoLlegar: 'Cómo llegar', verMapa: 'Abrir en el mapa', pLugar: 'Lugar',
@@ -351,7 +382,17 @@ I18N.textos({
     hCancelarT: '¿Cancelar tu apunte?', hCancelarX: 'Dejarás de estar apuntado a este turno.', hCancelarB: 'Sí, cancelar apunte',
     hDeshacerT: '¿Deshacer tu baja?', hDeshacerX: 'Vuelves al equipo de este turno, como estabas antes de comunicar la baja.', hDeshacerB: '↩︎ Sí, vuelvo al turno',
     volver: 'Volver', okApunte: '✋ Te has apuntado. Falta la confirmación del hermano responsable.', okBaja: '📤 Baja comunicada. ¡Gracias por avisar!',
-    okCancelar: 'Apunte cancelado.', okDeshacer: '↩︎ Has vuelto al turno.', errLleno: 'Este turno ya tiene 4 voluntarios apuntados.', errAccion: 'No se ha podido guardar ({e}). Inténtalo de nuevo.',
+    okCancelar: 'Apunte cancelado.', okDeshacer: '↩︎ Has vuelto al turno.', errLleno: 'Este turno ya tiene 4 voluntarios apuntados.', errAccion: 'No se ha podido guardar ({e}). Inténtalo de nuevo.', lMorado: 'día nuevo',
+    plazaLibre: '1 plaza libre', oCubierto: 'Equipo cubierto: 3 de 3', oLleno4: 'Equipo lleno: 4 de 4',
+    diaNuevo: '🆕 Día nuevo',
+    tBaja: 'Comunicar una baja', sBaja: 'Tus próximos turnos',
+    tApuntar: 'Apuntarme a turnos', sApuntar: 'Dónde puedes echar una mano',
+    introBaja: 'Elige el turno al que no puedes ir. El hermano responsable recibirá el aviso para buscar a alguien.',
+    sinMios: 'No tienes turnos próximos', sinMiosSub: 'Si quieres, puedes apuntarte a algún turno.',
+    irApuntar: '✋ Ver dónde apuntarme', irBaja: '📤 Comunicar una baja', verCuadrante: '📅 Ver el cuadrante completo',
+    secMisPend: '⏳ Tus apuntes sin confirmar', secConf: '📋 Turnos del cuadrante', secConfSub: 'Ya tienen equipo asignado; puedes sumarte donde quede sitio.',
+    secNuevos: '🆕 Días nuevos', pConf: '📋 Confirmados', pNuevos: '🆕 Días nuevos', pMios: '⏳ Mis apuntes',
+    sinConf: 'Ahora mismo no hay plazas libres en los turnos del cuadrante.', sinNuevos: 'No hay días nuevos por ahora.',
     oNadie: 'Nadie apuntado todavía', oVan1: '1 apuntado de {m}', oVanN: '{n} apuntados de {m}',
     oLibre: 'Queda 1 plaza de refuerzo', oLleno: 'Sin plazas libres',
     bApPrimero: '✋ Apúntate · serías el primero', bApRefuerzo: '＋ Apúntate de refuerzo',
@@ -378,7 +419,7 @@ I18N.textos({
     notaVarios: '{n} volunteers have signed up, but the brother in charge <b>still has to confirm</b> the shift.',
     notaAlgunos: '⏳ Awaiting confirmation: {nombres}.', pendienteTu: 'awaiting confirmation',
     kMios: 'My shifts', kFaltan: 'Volunteers needed', kPend: 'To confirm', kTodo: 'Whole month',
-    lVerde: 'complete', lAmbar: 'short', lAzul: 'to confirm', lRojo: 'nobody', lMio: 'your shift',
+    lVerde: 'covered', lAmbar: 'short', lAzul: 'to confirm', lRojo: 'nobody', lMio: 'your shift',
     sinTurnosDia: 'No shifts on this day.', diaAnt: 'Previous day with shifts', diaSig: 'Next day with shifts',
     semana: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], pTurno: 'Shift', pVan: 'Going', pEstado: 'Status',
     comoLlegar: 'Directions', verMapa: 'Open in maps', pLugar: 'Place',
@@ -388,7 +429,17 @@ I18N.textos({
     hCancelarT: 'Cancel your sign-up?', hCancelarX: 'You will no longer be signed up for this shift.', hCancelarB: 'Yes, cancel',
     hDeshacerT: 'Undo?', hDeshacerX: 'You go back to this shift’s team, as before.', hDeshacerB: '↩︎ Yes, I’ll go',
     volver: 'Back', okApunte: '✋ You are signed up. Awaiting confirmation from the brother in charge.', okBaja: '📤 Done. Thank you for letting us know!',
-    okCancelar: 'Sign-up cancelled.', okDeshacer: '↩︎ You are back on the shift.', errLleno: 'This shift already has 4 volunteers signed up.', errAccion: 'It could not be saved ({e}). Please try again.',
+    okCancelar: 'Sign-up cancelled.', okDeshacer: '↩︎ You are back on the shift.', errLleno: 'This shift already has 4 volunteers signed up.', errAccion: 'It could not be saved ({e}). Please try again.', lMorado: 'new day',
+    plazaLibre: '1 place left', oCubierto: 'Team covered: 3 of 3', oLleno4: 'Team full: 4 of 4',
+    diaNuevo: '🆕 New day',
+    tBaja: 'I can’t make a shift', sBaja: 'Your upcoming shifts',
+    tApuntar: 'Sign up for shifts', sApuntar: 'Where you can help',
+    introBaja: 'Choose the shift you can’t make. The brother in charge will be notified to find someone.',
+    sinMios: 'You have no upcoming shifts', sinMiosSub: 'If you like, you can sign up for a shift.',
+    irApuntar: '✋ See where to sign up', irBaja: '📤 I can’t make a shift', verCuadrante: '📅 See the whole rota',
+    secMisPend: '⏳ Your sign-ups awaiting confirmation', secConf: '📋 Shifts on the rota', secConfSub: 'They already have a team; you can join where there is room.',
+    secNuevos: '🆕 New days', pConf: '📋 Confirmed', pNuevos: '🆕 New days', pMios: '⏳ My sign-ups',
+    sinConf: 'Right now there are no free places on the rota shifts.', sinNuevos: 'No new days for now.',
     oNadie: 'Nobody signed up yet', oVan1: '1 of {m} signed up', oVanN: '{n} of {m} signed up',
     oLibre: '1 backup place left', oLleno: 'No places left',
     bApPrimero: '✋ Sign up · you would be the first', bApRefuerzo: '＋ Sign up as backup',
@@ -500,6 +551,7 @@ async function cargarMes(mes) {
   };
   hist.forEach(h => {
     const t = turno(h.fecha, h.rango); if (!t) return;
+    t.enCuadrante = true;   // tiene equipo en el cuadrante confirmado (el del PDF)
     const id = k(h.fecha, h.rango) + '|' + h.voluntario_id;
     if (!conBaja.has(id) || apuntado.has(id)) t.van.push(h);
     else if (h.voluntario_id === me()) t.miBaja = true;   // comunicó su baja: puede deshacerla
@@ -526,6 +578,7 @@ const miPendiente = t => t.van.some(v => v.voluntario_id === me() && v.pendiente
 /** Estado de un turno, para el punto de color del calendario (mismo criterio que la ficha del turno). */
 function estadoTurno(t) {
   if (t.anulado) return 'gris';
+  if (!t.enCuadrante) return 'morado';   // día nuevo: aún sin equipo en el cuadrante
   if (!t.van.length) return 'rojo';
   if (!t.van.some(v => !v.pendiente)) return 'azul';
   if (t.van.length < MIN_EQ) return 'ambar';
@@ -541,6 +594,7 @@ function cumple(t, fecha, hoy) {
 }
 
 function pintar() {
+  if (MODO) { pintarAcciones(); return; }
   const T = I18N.t;
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const nombreMes = fmtMes.format(new Date(MES + '-15T12:00:00Z'));
@@ -599,7 +653,7 @@ function pintarCalendario(hoy) {
   document.getElementById('cal').innerHTML = `
     <div class="cq-sem">${SEMANA[I18N.idioma].map(x => `<span>${x}</span>`).join('')}</div>
     <div class="cq-grid">${celdas.join('')}</div>
-    <div class="cq-ley"><span><i class="p-verde"></i>${T('lVerde')}</span><span><i class="p-ambar"></i>${T('lAmbar')}</span><span><i class="p-azul"></i>${T('lAzul')}</span><span><i class="p-rojo"></i>${T('lRojo')}</span><span><i class="anillo"></i>${T('lMio')}</span></div>`;
+    <div class="cq-ley"><span><i class="p-verde"></i>${T('lVerde')}</span><span><i class="p-ambar"></i>${T('lAmbar')}</span><span><i class="p-azul"></i>${T('lAzul')}</span><span><i class="p-rojo"></i>${T('lRojo')}</span><span><i class="p-morado"></i>${T('lMorado')}</span><span><i class="anillo"></i>${T('lMio')}</span></div>`;
 }
 
 function pintarDetalle(hoy) {
@@ -647,33 +701,34 @@ function pintarImprimible() {
 }
 
 const rangoTxt = r => I18N.idioma === 'en' ? r.replace(' a ', ' – ') : r;
-function filaTurno(t, fecha, pasado) {
+function filaTurno(t, fecha, pasado, enLista) {
   const T = I18N.t;
   const mio = esMio(t);
-  const faltan = MIN_EQ - t.van.length;
+  const n = t.van.length, faltan = MIN_EQ - n;
   const pendientes = t.van.filter(v => v.pendiente), confirmados = t.van.filter(v => !v.pendiente);
+  const nuevo = !t.enCuadrante && !t.anulado;   // aún no está en el cuadrante confirmado (no sale en el PDF)
   let estado;
   if (t.anulado) estado = `<span class="cq-est cq-gris">${T('anulado')}</span>`;
-  else if (!t.van.length) estado = `<span class="cq-est cq-rojo">${T('sinNadie')}</span>`;
+  else if (nuevo) estado = `<span class="cq-est cq-nuevo">${T('diaNuevo')}</span>`;
+  else if (!n) estado = `<span class="cq-est cq-rojo">${T('sinNadie')}</span>`;
   else if (!confirmados.length) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`;
   else if (faltan > 0) estado = `<span class="cq-est cq-ambar">${faltan === 1 ? T('faltaUno') : T('faltanN', { n: faltan })}</span>`;
   else if (confirmados.length < MIN_EQ) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`;
+  else if (n < MAX_EQ) estado = `<span class="cq-est cq-verde">${T('plazaLibre')}</span>`;
   else estado = `<span class="cq-est cq-verde">✓ ${T('completo')}</span>`;
   // Plazas: ● confirmado, ◌ apuntado sin confirmar, ○ libre (máximo MAX_EQ)
-  const n = t.van.length;
   const ocupTxt = !n ? T('oNadie')
     : n < MIN_EQ ? T(n === 1 ? 'oVan1' : 'oVanN', { n, m: MIN_EQ })
-    : n < MAX_EQ ? T('oLibre') : T('oLleno');
+    : n < MAX_EQ ? T('oCubierto') : T('oLleno4');
   const ocup = t.anulado ? '' : `<div class="cq-ocup ${!n ? 'nadie' : n < MIN_EQ ? 'faltan' : 'ok'}"><span class="cq-plazas">${
     Array.from({ length: MAX_EQ }, (_, i) => `<i class="${i < confirmados.length ? 'c' : i < n ? 'p' : ''}${i === MIN_EQ ? ' extra' : ''}"></i>`).join('')
   }</span>${ocupTxt}</div>`;
-  // Nota: turno solo con apuntados (sin nadie confirmado) o con algunos apuntados aún por confirmar
-  let nota = '';
-  if (!t.anulado && pendientes.length && !confirmados.length)
-    nota = `<div class="cq-nota">⏳ ${pendientes.length === 1 ? T('notaUno') : T('notaVarios', { n: pendientes.length })}</div>`;
-  else if (!t.anulado && pendientes.some(v => v.voluntario_id !== me()))
-    nota = `<div class="cq-nota suave">${T('notaAlgunos', { nombres: pendientes.filter(v => v.voluntario_id !== me()).map(v => escH(titulo(v.nombre))).join(', ') })}</div>`;
   const yoV = t.van.find(v => v.voluntario_id === me());
+  // Nota: día nuevo (aún sin cuadrante) o turno del cuadrante con otros apuntados por confirmar
+  const otrosPend = pendientes.filter(v => v.voluntario_id !== me());
+  let nota = '';
+  if (!t.anulado && !nuevo && otrosPend.length)
+    nota = `<div class="cq-nota suave">${T('notaAlgunos', { nombres: otrosPend.map(v => escH(titulo(v.nombre))).join(', ') })}</div>`;
   const btn = (acc, txt, cls = '') => `<button type="button" class="cq-acc ${cls}" data-acc="${acc}" data-f="${fecha}" data-r="${escH(t.rango)}">${txt}</button>`;
   let apuntate = '';
   if (!pasado && !t.anulado) {
@@ -688,7 +743,7 @@ function filaTurno(t, fecha, pasado) {
     const tit = [v.tiene_llave ? T('llave') : '', v.pendiente ? T('pendienteChip') : ''].filter(Boolean).join(' · ');
     return `<span class="cq-chip ${yo ? 'cq-yo' : ''} ${v.pendiente ? 'cq-pend' : ''}" title="${tit}">${v.pendiente ? '⏳ ' : ''}${v.tiene_llave ? '🔑 ' : ''}${escH(titulo(v.nombre))}${yo ? ` <i>(${T('tu')})</i>` : ''}</span>`;
   }).join('');
-  return `<div class="cq-turno ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
+  return `<div class="cq-turno e-${estadoTurno(t)} ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
     <div class="cq-turno-h"><span class="cq-hora">🕒 ${escH(rangoTxt(t.rango))}</span>${estado}</div>
     ${ocup}
     ${nombres ? `<div class="cq-chips">${nombres}</div>` : ''}
@@ -696,6 +751,91 @@ function filaTurno(t, fecha, pasado) {
     ${apuntate}
   </div>`;
 }
+
+// ── Pantallas de acción (#baja, #apuntar): listas sencillas, sin calendario ──
+let MODO = null;   // null = cuadrante con calendario; 'baja' | 'apuntar'
+let PEST = 'conf', PEST_ELEGIDA = false;   // pestaña de «Apuntarme»
+const mesesVisibles = () => { const r = []; for (let m = MES_MIN; m <= MES_MAX; m = sumaDias(m + '-01', 32).slice(0, 7)) r.push(m); return r; };
+async function irAAcciones() {
+  DATOS = null;
+  document.getElementById('acciones').innerHTML = `<div class="card"><div class="vacio"><div class="spinner"></div>${I18N.t('cargando')}</div></div>`;
+  pintarModo();
+  try { await Promise.all(mesesVisibles().map(cargarMes)); } catch (e) { DATOS = { error: e.message }; }
+  pintarAcciones();
+}
+function pintarModo() {
+  const T = I18N.t, h = document.getElementById('hero');
+  h.querySelector('.cq-mes-nav').hidden = !!MODO;
+  h.querySelector('h1').textContent = MODO ? T(MODO === 'baja' ? 'tBaja' : 'tApuntar') : T('titulo');
+  h.querySelector('p').textContent = MODO ? T(MODO === 'baja' ? 'sBaja' : 'sApuntar') : T('sub');
+  document.getElementById('acciones').hidden = !MODO;
+  if (MODO) { document.getElementById('filtros').hidden = true; document.getElementById('layout').hidden = true; document.getElementById('resumen').innerHTML = ''; }
+}
+function pintarAcciones() {
+  const T = I18N.t, hoy = hoyMadrid(), cont = document.getElementById('acciones');
+  pintarModo();
+  if (DATOS && DATOS.error) { cont.innerHTML = `<div class="card"><div class="vacio">${T('errCarga', { e: escH(DATOS.error) })}</div></div>`; return; }
+  const fmt = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const items = [];
+  mesesVisibles().forEach(m => (CACHE.get(m)?.dias || []).forEach(d => {
+    if (d.fecha < hoy) return;
+    d.turnos.forEach(t => { if (!t.anulado) items.push({ d, t }); });
+  }));
+  // Una cabecera por día y debajo sus turnos
+  const porDia = lista => {
+    const g = []; lista.forEach(x => { const u = g[g.length - 1]; if (u && u.d === x.d) u.ts.push(x.t); else g.push({ d: x.d, ts: [x.t] }); });
+    return g.map(({ d, ts }) => {
+      const lg = lugarDe(d), marca = d.fecha === hoy ? ` · ${T('hoy')}` : d.fecha === sumaDias(hoy, 1) ? ` · ${T('manana')}` : '';
+      return `<div class="cq-litem"><div class="cq-lfecha"><b>${escH(mayus(fmt.format(new Date(d.fecha + 'T12:00:00Z'))))}${marca}</b>${
+        lg ? `<span>📍 ${escH(lg.nombre)}</span>` : ''}</div>${ts.map(t => filaTurno(t, d.fecha, false, true)).join('')}</div>`;
+    }).join('');
+  };
+  const seccion = (tit, sub, lista, vacio) => `<section class="card cq-lsec">${tit ? `<h2>${tit}</h2>` : ''}${sub ? `<p class="cq-lsub">${sub}</p>` : ''}${
+    lista.length ? porDia(lista) : `<div class="cq-lvacio">${vacio}</div>`}</section>`;
+  const pie = otra => `<div class="cq-lpie"><a href="#${otra}" data-modo="${otra}">${T(otra === 'baja' ? 'irBaja' : 'irApuntar')}</a><a href="#" data-modo="">${T('verCuadrante')}</a></div>`;
+  if (MODO === 'baja') {
+    const mios = items.filter(({ t }) => esMio(t) || t.miBaja);
+    cont.innerHTML = mios.length
+      ? `<section class="card cq-lsec"><p class="cq-lsub">${T('introBaja')}</p>${porDia(mios)}</section>` + pie('apuntar')
+      : `<div class="card cq-lsolo"><div class="pv-ico">🗓️</div><b>${T('sinMios')}</b><small>${T('sinMiosSub')}</small>
+          <a class="cq-lbtn" href="#apuntar" data-modo="apuntar">${T('irApuntar')}</a></div>` + pie('apuntar').replace(/<a href="#apuntar"[^>]*>[^<]*<\/a>/, '');
+  } else {
+    const misPend = items.filter(({ t }) => miPendiente(t));
+    const libres = items.filter(({ t }) => !esMio(t) && !t.miBaja && t.van.length < MAX_EQ);
+    // Pestañas (con su número) para no tener que bajar por toda la lista: se ve de un vistazo qué hay en cada una
+    const grupos = {
+      conf: [T('pConf'), seccion('', T('secConfSub'), libres.filter(({ t }) => t.enCuadrante), T('sinConf')), libres.filter(({ t }) => t.enCuadrante).length],
+      nuevos: [T('pNuevos'), seccion('', '', libres.filter(({ t }) => !t.enCuadrante), T('sinNuevos')), libres.filter(({ t }) => !t.enCuadrante).length],
+    };
+    if (misPend.length) grupos.mios = [T('pMios'), seccion('', '', misPend, ''), misPend.length];
+    if (!grupos[PEST] || (!PEST_ELEGIDA && !grupos[PEST][2])) PEST = grupos.conf[2] ? 'conf' : grupos.nuevos[2] ? 'nuevos' : 'conf';
+    cont.innerHTML = `<div class="cq-pest">${Object.entries(grupos).map(([k, [txt, , num]]) =>
+        `<button type="button" data-pest="${k}" class="${PEST === k ? 'on' : ''}"><b>${num}</b><span>${txt}</span></button>`).join('')}</div>`
+      + grupos[PEST][1] + pie('baja');
+  }
+}
+function cambiarModo(m) {
+  MODO = m || null;
+  history.replaceState(null, '', location.pathname + location.search + (MODO ? '#' + MODO : ''));
+  window.scrollTo(0, 0);
+  if (MODO) irAAcciones(); else { pintarModo(); irAMes(MES); }
+}
+let VISTO = Date.now();
+function recargarVista() {
+  CACHE.clear(); VISTO = Date.now();
+  if (MODO) irAAcciones(); else irAMes(MES);
+}
+window.addEventListener('pageshow', e => { if (e.persisted) recargarVista(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && YO && Date.now() - VISTO > 60000) recargarVista();
+  else if (document.visibilityState === 'hidden') VISTO = Date.now();
+});
+document.getElementById('acciones').addEventListener('click', e => {
+  const pb = e.target.closest('[data-pest]');
+  if (pb) { PEST = pb.dataset.pest; PEST_ELEGIDA = true; pintarAcciones(); return; }
+  const a = e.target.closest('[data-modo]'); if (!a) return;
+  e.preventDefault(); cambiarModo(a.dataset.modo);
+});
 
 // Meses: el actual y los dos siguientes. MESES_ATRAS = 1 deja ver también el mes anterior
 // (activado temporalmente para revisar; volver a 0 para quitarlo).
@@ -744,7 +884,7 @@ async function sbEnviar(metodo, tabla, params, cuerpo, prefer) {
 /** Hoja inferior de confirmación: devuelve true si el voluntario confirma. */
 function contextoApunte(fecha, rango) {
   const T = I18N.t;
-  const t = ((DATOS?.dias || []).find(d => d.fecha === fecha)?.turnos || []).find(x => x.rango === rango);
+  const t = ((CACHE.get(fecha.slice(0, 7))?.dias || []).find(d => d.fecha === fecha)?.turnos || []).find(x => x.rango === rango);
   if (!t) return '';
   const n = t.van.length, nombres = t.van.map(v => escH(titulo(v.nombre))).join(', '), f = MIN_EQ - n;
   return !n ? T('hxNadie') : n < MIN_EQ ? T('hxVan', { n, nombres, falta: f === 1 ? T('hxFalta1') : T('hxFaltaN', { n: f }) }) : T('hxRefuerzo', { nombres });
@@ -809,10 +949,10 @@ async function accionTurno(acc, fecha, rango) {
   }
   CACHE.delete(fecha.slice(0, 7));
   SEL = fecha;
-  irAMes(fecha.slice(0, 7));
+  if (MODO) irAAcciones(); else irAMes(fecha.slice(0, 7));
 }
-document.getElementById('layout').addEventListener('click', e => {
-  const b = e.target.closest('[data-acc]'); if (!b) return;
+document.addEventListener('click', e => {
+  const b = e.target.closest('#layout [data-acc], #acciones [data-acc]'); if (!b) return;
   e.stopPropagation();
   accionTurno(b.dataset.acc, b.dataset.f, b.dataset.r);
 }, true);
@@ -821,6 +961,7 @@ document.getElementById('layout').addEventListener('click', e => {
 (function () {
   const h = location.hash.slice(1);
   if (h === 'mios' || h === 'faltan' || h === 'pend') FILTRO = h;
+  if (h === 'baja' || h === 'apuntar') { MODO = h; return; }
   const m = /^dia=(\d{4}-\d{2}-\d{2})$/.exec(h);
   if (m) { SEL = m[1]; MES = m[1].slice(0, 7); }
   if (h) IR_DETALLE = true;   // en el móvil, bajar directamente al turno
@@ -830,7 +971,7 @@ document.getElementById('layout').addEventListener('click', e => {
   YO = await Auth.requerir('voluntario');
   Auth.barra(YO);
   if (MES < MES_MIN || MES > MES_MAX) { MES = MES_MIN; SEL = null; }
-  irAMes(MES);
+  if (MODO) irAAcciones(); else irAMes(MES);
 })();
 </script>
 </body>
