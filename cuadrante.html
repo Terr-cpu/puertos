@@ -239,6 +239,20 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
   .cq-dia{break-inside:avoid;box-shadow:none;border:1px solid #ddd;backdrop-filter:none;opacity:1!important}
 }
 @media(max-width:600px){.cq-hero h1,.cq-hero>.hero-inner>p{padding:0 4.6rem}.cq-hero h1{font-size:1.15rem}}
+
+/* Lugar del turno: mapa pequeño + «Cómo llegar» */
+.cq-lugar{margin:.55rem 0 .7rem;border:1px solid var(--sep);border-radius:14px;overflow:hidden;background:var(--surface)}
+.cq-lugar-mapa{display:block;position:relative;height:130px;cursor:pointer}
+.cq-lugar-mapa>div{position:absolute;inset:0;z-index:0}
+.cq-lugar-mapa .leaflet-control-attribution{font-size:.55rem;padding:0 .3rem}
+.cq-pin{font-size:26px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));background:none;border:0}
+.cq-lugar-pie{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem}
+.cq-lugar-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+.cq-lugar-txt b{font-size:.84rem}
+.cq-lugar-txt small{font-size:.72rem;color:var(--label2);line-height:1.35}
+.cq-lugar-ir{flex-shrink:0;background:var(--navy,#0a1628);color:#fff;text-decoration:none;font-weight:700;font-size:.76rem;padding:.45rem .75rem;border-radius:999px;white-space:nowrap}
+.cq-lugar.sin-mapa .cq-lugar-pie{padding:.5rem .75rem}
+@media print{.cq-lugar{display:none}}
 </style>
 </head>
 <body>
@@ -288,6 +302,7 @@ I18N.textos({
     lVerde: 'completo', lAmbar: 'faltan', lAzul: 'por confirmar', lRojo: 'sin nadie', lMio: 'tu turno',
     sinTurnosDia: 'Este día no hay turnos.', diaAnt: 'Día anterior con turnos', diaSig: 'Siguiente día con turnos',
     semana: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], pTurno: 'Turno', pVan: 'Van', pEstado: 'Estado',
+    comoLlegar: 'Cómo llegar', verMapa: 'Abrir en el mapa', pLugar: 'Lugar',
   },
   en: {
     _titulo: 'Rota · Seville Port Witnessing',
@@ -310,6 +325,7 @@ I18N.textos({
     lVerde: 'complete', lAmbar: 'short', lAzul: 'to confirm', lRojo: 'nobody', lMio: 'your shift',
     sinTurnosDia: 'No shifts on this day.', diaAnt: 'Previous day with shifts', diaSig: 'Next day with shifts',
     semana: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], pTurno: 'Shift', pVan: 'Going', pEstado: 'Status',
+    comoLlegar: 'Directions', verMapa: 'Open in maps', pLugar: 'Place',
   },
 });
 I18N.selector(document.getElementById('hero'));
@@ -328,6 +344,54 @@ async function sbGet(t, p) {
 }
 
 let YO = null, MES = hoyMadrid().slice(0, 7), FILTRO = 'todo', DATOS = null;
+let LUGARES = null;   // [{ nombre, nota, lat, lon, def }] — se definen en el planificador (Configurar calendario → Lugares)
+async function cargarLugares() {
+  try {
+    const r = await sbGet('calendario', 'fecha=eq.1970-01-01&select=estancia');
+    const cfg = r.length && r[0].estancia ? JSON.parse(r[0].estancia) : {};
+    return Array.isArray(cfg.lugares) ? cfg.lugares : [];
+  } catch (e) { return []; }
+}
+const normL = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+/** Lugar de un día: el que indica su campo «Muelle» (por nombre) o, si no pone nada, el lugar por defecto. */
+function lugarDe(d) {
+  const L = LUGARES || [], txt = normL(d.muelle);
+  if (!txt) return L.find(x => x.def) || null;
+  return L.find(x => normL(x.nombre) === txt)
+    || L.find(x => normL(x.nombre).includes(txt) || txt.includes(normL(x.nombre)))
+    || { nombre: d.muelle };
+}
+const conCoord = l => l && isFinite(parseFloat(l.lat)) && isFinite(parseFloat(l.lon));
+function urlLlegar(l) {
+  return conCoord(l)
+    ? 'https://www.google.com/maps/dir/?api=1&destination=' + (+l.lat).toFixed(6) + ',' + (+l.lon).toFixed(6)
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.nombre + ', Sevilla');
+}
+let MAPA = null;
+function cargarLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = ok; sc.onerror = () => ko(new Error('mapa'));
+    document.head.appendChild(sc);
+  });
+}
+/** Mapa pequeño y fijo (sin arrastrar ni zoom): solo para reconocer el sitio. Al tocarlo se abre el mapa completo. */
+async function montarMapa(l) {
+  if (MAPA) { MAPA.remove(); MAPA = null; }
+  const el = document.getElementById('lugar-mapa'); if (!el || !conCoord(l)) return;
+  try { await cargarLeaflet(); } catch (e) { el.remove(); return; }
+  if (!el.isConnected) return;   // se cambió de día mientras cargaba
+  const pos = [+l.lat, +l.lon];
+  MAPA = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
+    boxZoom: false, keyboard: false, touchZoom: false, tap: false, attributionControl: true }).setView(pos, 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(MAPA);
+  L.marker(pos, { icon: L.divIcon({ html: '📍', className: 'cq-pin', iconSize: [30, 30], iconAnchor: [15, 28] }), keyboard: false }).addTo(MAPA);
+}
 const CACHE = new Map();   // mes → datos ya cargados
 
 /**
@@ -339,13 +403,15 @@ async function cargarMes(mes) {
   if (CACHE.has(mes)) return CACHE.get(mes);
   const ini = mes + '-01', fin = sumaDias(sumaDias(ini, 32).slice(0, 7) + '-01', -1);
   const q = 'fecha=gte.' + ini + '&fecha=lte.' + fin;
-  const [hist, refs, bajas, anul, cal] = await Promise.all([
+  const [hist, refs, bajas, anul, cal, lugares] = await Promise.all([
     sbGet('v_historial', q + '&select=fecha,rango,nombre,voluntario_id,tiene_llave'),
     sbGet('v_refuerzos', q + '&es_dia_completo=eq.false&select=fecha,rango,nombre,voluntario_id,tiene_llave'),
     sbGet('v_bajas_activas', q + '&select=fecha,rango,voluntario_id'),
     sbGet('turnos_no_realizados', q + '&select=fecha,rango').catch(() => []),
     sbGet('v_calendario', q + '&activo=eq.true&select=fecha,navieras'),
+    LUGARES || cargarLugares(),
   ]);
+  LUGARES = lugares;
   const k = (f, r) => f + '|' + r;
   const conBaja = new Set(bajas.map(b => k(b.fecha, b.rango) + '|' + b.voluntario_id));
   const apuntado = new Set(refs.map(r => k(r.fecha, r.rango) + '|' + r.voluntario_id));
@@ -354,7 +420,8 @@ async function cargarMes(mes) {
   cal.forEach(c => {
     const navs = Array.isArray(c.navieras) ? c.navieras.map(String) : [];
     if (navs.includes('ocultoVol')) { ocultos.add(c.fecha); return; }
-    dias.set(c.fecha, { fecha: c.fecha, barcos: navs.filter(n => !/^(turno:|opt:|info:|muelle:)/.test(n)), turnos: new Map() });
+    dias.set(c.fecha, { fecha: c.fecha, barcos: navs.filter(n => !/^(turno:|opt:|info:|muelle:)/.test(n)), turnos: new Map(),
+      muelle: (navs.find(n => n.startsWith('muelle:')) || '').slice(7).trim() });
     navs.filter(n => n.startsWith('turno:')).forEach(n => dias.get(c.fecha).turnos.set(n.slice(6), { rango: n.slice(6), van: [] }));
   });
   const turno = (f, r) => {
@@ -467,6 +534,7 @@ function pintarCalendario(hoy) {
 function pintarDetalle(hoy) {
   const T = I18N.t;
   const d = DATOS.dias.find(x => x.fecha === SEL);
+  const lg = d ? lugarDe(d) : null;
   const fmtDia = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const navegables = DATOS.dias.filter(x => x.turnos.some(t => cumple(t, x.fecha, hoy))).map(x => x.fecha);
   const ant = [...navegables].reverse().find(f => f < SEL), sig = navegables.find(f => f > SEL);
@@ -478,7 +546,19 @@ function pintarDetalle(hoy) {
         ${d && d.barcos.length ? `<div class="cq-barcos">🚢 ${d.barcos.map(escH).join(' · ')}</div>` : ''}</div>
       <button type="button" class="cq-flecha" ${sig ? `data-dia="${sig}"` : 'disabled'} title="${escH(T('diaSig'))}">›</button>
     </div>
+    ${lg ? htmlLugar(lg) : ''}
     ${d && d.turnos.length ? d.turnos.map(t => filaTurno(t, SEL, SEL < hoy)).join('') : `<div class="vacio">${T('sinTurnosDia')}</div>`}
+  </div>`;
+  montarMapa(lg);
+}
+function htmlLugar(l) {
+  const T = I18N.t, url = urlLlegar(l);
+  return `<div class="cq-lugar${conCoord(l) ? '' : ' sin-mapa'}">
+    ${conCoord(l) ? `<a class="cq-lugar-mapa" href="${url}" target="_blank" rel="noopener" title="${escH(T('verMapa'))}"><div id="lugar-mapa"></div></a>` : ''}
+    <div class="cq-lugar-pie">
+      <div class="cq-lugar-txt"><b>📍 ${escH(l.nombre)}</b>${l.nota ? `<small>${escH(l.nota)}</small>` : ''}</div>
+      <a class="cq-lugar-ir" href="${url}" target="_blank" rel="noopener">🧭 ${T('comoLlegar')}</a>
+    </div>
   </div>`;
 }
 

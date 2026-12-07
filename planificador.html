@@ -4790,6 +4790,7 @@ function actualizarConfigSust() {
   // Leer llavesPorTurno actual para no perderlos al actualizar
   let cfgActual = cargarConfigSust();
   const cfg = {
+    ...cfgActual,   // conservar el resto de la configuración (p. ej. los lugares de los turnos)
     mostrarBajas:        document.getElementById('cfg-mostrarBajas')?.checked        ?? true,
     mostrarConfirmados:  document.getElementById('cfg-mostrarConfirmados')?.checked  ?? true,
     mostrarNuevosDias:   document.getElementById('cfg-mostrarNuevosDias')?.checked   ?? true,
@@ -5896,6 +5897,171 @@ const CAL_FRANJAS = [
 ];
 const CAL_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
+// ══════════════════════════════════════════════════════════════
+//  LUGARES DE LOS TURNOS — se guardan en la configuración general (fila 1970-01-01, clave
+//  «lugares»). Los voluntarios ven en el cuadrante el lugar del día con un mapa pequeño y
+//  «Cómo llegar». Cada día elige su lugar por nombre en el campo 📍; vacío = el de por defecto.
+// ══════════════════════════════════════════════════════════════
+let _LUG = null, _lugEd = null, _lugMapa = null;
+const _LUG_CENTRO = [37.3745, -5.9935];   // Sevilla, zona del puerto
+async function _lugLeerCfg() {
+  const rows = await sbGet('calendario', 'fecha=eq.1970-01-01&select=id,estancia');
+  let cfg = {};
+  if (rows.length && rows[0].estancia) { try { cfg = JSON.parse(rows[0].estancia) || {}; } catch (e) {} }
+  else if (!rows.length) cfg = cargarConfigSust();
+  return { existe: rows.length > 0, cfg };
+}
+async function lugaresCargar() {
+  try { const { cfg } = await _lugLeerCfg(); _LUG = Array.isArray(cfg.lugares) ? cfg.lugares : []; }
+  catch (e) { _LUG = _LUG || []; }
+  return _LUG;
+}
+async function lugaresGuardar(lista) {
+  // Se lee la configuración justo antes para no pisar otros ajustes guardados desde otro dispositivo
+  const { existe, cfg } = await _lugLeerCfg();
+  cfg.lugares = lista;
+  const valor = JSON.stringify(cfg);
+  if (existe) await sbPatch('calendario', 'fecha=eq.1970-01-01', { estancia: valor });
+  else await sbPost('calendario', [{ fecha: '1970-01-01', semana: 0, dia: 'Config', activo: false, estancia: valor }]);
+  try { localStorage.setItem(SUST_CONFIG_KEY, valor); } catch (e) {}
+  _LUG = lista;
+}
+function _lugCoordDeTexto(t) {
+  t = String(t || '');
+  const m = /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t) || /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/.exec(t)
+         || /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/.exec(t);
+  if (!m) return null;
+  const lat = +m[1], lon = +m[2];
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+}
+function _lugLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar el mapa'));
+    document.head.appendChild(sc);
+  });
+}
+async function pintarLugaresAdmin() {
+  const box = document.getElementById('lugares-box'); if (!box) return;
+  if (_LUG === null) {
+    box.innerHTML = '<div style="font-size:.74rem;color:var(--label3)">📍 Cargando lugares…</div>';
+    await lugaresCargar();
+    const dl = document.getElementById('lugares-dl');
+    if (dl) dl.innerHTML = _LUG.map(l => `<option value="${escH(l.nombre)}">`).join('');
+  }
+  const L_ = _LUG;
+  const fila = (l, i) => {
+    const ok = isFinite(parseFloat(l.lat)) && isFinite(parseFloat(l.lon));
+    return `<div style="display:flex;align-items:center;gap:.5rem;padding:.45rem .2rem;border-top:1px solid var(--sep)">
+      <button class="btn btn-ghost btn-sm" style="font-size:.85rem;padding:.1rem .4rem" title="${l.def ? 'Lugar por defecto' : 'Marcar como lugar por defecto'}" onclick="lugarPorDefecto(${i})">${l.def ? '★' : '☆'}</button>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:.8rem">${escH(l.nombre)}${l.def ? ' <span style="font-weight:400;font-size:.66rem;color:var(--label3)">· por defecto</span>' : ''}</div>
+        <div style="font-size:.7rem;color:var(--label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ok ? '🗺️ en el mapa' : '⚠️ sin punto en el mapa'}${l.nota ? ' · ' + escH(l.nota) : ''}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="lugarEditar(${i})">✏️ Editar</button>
+      <button class="btn btn-red btn-sm" onclick="lugarQuitar(${i})" title="Quitar">🗑️</button>
+    </div>`;
+  };
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem">
+      <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--label3);flex:1">📍 Lugares de los turnos</div>
+      <button class="btn btn-green btn-sm" onclick="lugarEditar(-1)">＋ Añadir lugar</button>
+    </div>
+    <p style="font-size:.72rem;color:var(--label3);margin:0 0 .4rem">Los voluntarios ven en el cuadrante, en cada día, el lugar con un mapa y el botón <b>🧭 Cómo llegar</b>. En cada día escribe el lugar en el campo <b>📍</b> (te sugiere los de esta lista); si lo dejas vacío se usa el de por defecto (★).</p>
+    ${L_.length ? L_.map(fila).join('') : '<div style="font-size:.74rem;color:var(--label3);padding:.4rem .2rem;border-top:1px solid var(--sep)">Aún no hay lugares. Añade el primero (por ejemplo, el Muelle de las Delicias) y márcalo como por defecto.</div>'}
+    <div id="lugar-editor"></div>`;
+  if (_lugEd) lugarEditar(_lugEd.i, true);
+}
+function lugarEditar(i, reabrir) {
+  if (!reabrir) _lugEd = { i, ...(i >= 0 ? _LUG[i] : { nombre: '', nota: '', lat: null, lon: null, def: !_LUG.length }) };
+  const e = _lugEd, el = document.getElementById('lugar-editor'); if (!el) return;
+  const coord = isFinite(parseFloat(e.lat)) ? (+e.lat).toFixed(6) + ', ' + (+e.lon).toFixed(6) : '';
+  el.innerHTML = `<div style="margin-top:.6rem;padding:.75rem;border-radius:var(--r-md);background:var(--surface2,#f5f7fa);border:1px solid var(--sep)">
+    <div style="font-weight:700;font-size:.78rem;margin-bottom:.5rem">${i >= 0 ? '✏️ Editar lugar' : '＋ Nuevo lugar'}</div>
+    <div class="form-row" style="margin-bottom:.45rem">
+      <div class="fg"><label>Nombre</label><input class="fc" id="lug-nombre" value="${escH(e.nombre)}" placeholder="Muelle de las Delicias" oninput="_lugEd.nombre=this.value"></div>
+      <div class="fg"><label>Indicaciones para los voluntarios (opcional)</label><input class="fc" id="lug-nota" value="${escH(e.nota || '')}" placeholder="Nos vemos junto a la salida de pasajeros" oninput="_lugEd.nota=this.value"></div>
+    </div>
+    <div class="fg" style="margin-bottom:.45rem"><label>Punto en el mapa: toca el mapa, o pega aquí un enlace de Google Maps o las coordenadas</label>
+      <input class="fc" id="lug-coord" value="${coord}" placeholder="37.37450, -5.99350" onchange="lugarCoordTexto(this.value)"></div>
+    <div id="lug-mapa" style="height:240px;border-radius:12px;overflow:hidden;border:1px solid var(--sep)"></div>
+    <div id="lug-aviso" style="font-size:.7rem;color:var(--label3);margin-top:.3rem">Toca el mapa en el punto exacto de encuentro. Puedes acercar con la rueda o con los dedos.</div>
+    <div style="display:flex;gap:.4rem;justify-content:flex-end;margin-top:.6rem">
+      <button class="btn btn-ghost btn-sm" onclick="_lugEd=null;pintarLugaresAdmin()">Cancelar</button>
+      <button class="btn btn-green btn-sm" onclick="lugarGuardarEd()">Guardar lugar</button>
+    </div>
+  </div>`;
+  _lugMontarMapa();
+}
+async function _lugMontarMapa() {
+  const el = document.getElementById('lug-mapa'); if (!el) return;
+  try { await _lugLeaflet(); } catch (err) { el.innerHTML = '<div class="pa-vacio">' + err.message + '</div>'; return; }
+  if (!el.isConnected) return;
+  if (_lugMapa) { _lugMapa.remove(); _lugMapa = null; }
+  const e = _lugEd, tiene = isFinite(parseFloat(e.lat));
+  _lugMapa = L.map(el, { scrollWheelZoom: true }).setView(tiene ? [+e.lat, +e.lon] : _LUG_CENTRO, tiene ? 17 : 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(_lugMapa);
+  let marca = null;
+  const poner = (lat, lon) => {
+    _lugEd.lat = +lat.toFixed(6); _lugEd.lon = +lon.toFixed(6);
+    const pos = [_lugEd.lat, _lugEd.lon];
+    if (marca) marca.setLatLng(pos);
+    else marca = L.marker(pos, { draggable: true, icon: L.divIcon({ html: '<span style="font-size:28px;line-height:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">📍</span>', className: '', iconSize: [30, 30], iconAnchor: [15, 28] }) })
+      .on('dragend', ev => { const ll = ev.target.getLatLng(); poner(ll.lat, ll.lng); }).addTo(_lugMapa);
+    const inp = document.getElementById('lug-coord'); if (inp) inp.value = _lugEd.lat.toFixed(6) + ', ' + _lugEd.lon.toFixed(6);
+  };
+  _lugMapa._poner = poner;
+  if (tiene) poner(+e.lat, +e.lon);
+  _lugMapa.on('click', ev => poner(ev.latlng.lat, ev.latlng.lng));
+  setTimeout(() => _lugMapa && _lugMapa.invalidateSize(), 50);
+}
+function lugarCoordTexto(t) {
+  const c = _lugCoordDeTexto(t), av = document.getElementById('lug-aviso');
+  if (!c) {
+    if (av) av.innerHTML = '⚠️ Ese texto no lleva coordenadas (los enlaces cortos <i>maps.app.goo.gl</i> no las incluyen). Toca el mapa, o en Google Maps mantén pulsado el punto y copia los números que salen (p. ej. <b>37.3745, -5.9935</b>).';
+    return;
+  }
+  if (_lugMapa && _lugMapa._poner) { _lugMapa._poner(c[0], c[1]); _lugMapa.setView(c, 17); }
+  else { _lugEd.lat = c[0]; _lugEd.lon = c[1]; }
+  if (av) av.textContent = '✓ Punto colocado. Puedes arrastrar el marcador para afinarlo.';
+}
+async function lugarGuardarEd() {
+  const e = _lugEd; if (!e) return;
+  const nombre = String(e.nombre || '').trim();
+  if (!nombre) { toast('Ponle un nombre al lugar', 'err'); return; }
+  if (!isFinite(parseFloat(e.lat))) { toast('Marca el punto en el mapa', 'err'); return; }
+  if (_LUG.some((l, j) => j !== e.i && l.nombre.trim().toLowerCase() === nombre.toLowerCase())) { toast('Ya hay un lugar con ese nombre', 'err'); return; }
+  const nuevo = { nombre, nota: String(e.nota || '').trim(), lat: +e.lat, lon: +e.lon, def: !!e.def };
+  const lista = _LUG.map(l => ({ ...l }));
+  if (e.i >= 0) lista[e.i] = nuevo; else lista.push(nuevo);
+  if (!lista.some(l => l.def)) lista[0].def = true;
+  try { await lugaresGuardar(lista); } catch (err) { toast('No se pudo guardar: ' + err.message, 'err'); return; }
+  _lugEd = null;
+  if (_lugMapa) { _lugMapa.remove(); _lugMapa = null; }
+  const dl = document.getElementById('lugares-dl'); if (dl) dl.innerHTML = _LUG.map(l => `<option value="${escH(l.nombre)}">`).join('');
+  pintarLugaresAdmin();
+  toast('Lugar guardado ✓', 'ok');
+}
+async function lugarPorDefecto(i) {
+  const lista = _LUG.map((l, j) => ({ ...l, def: j === i }));
+  try { await lugaresGuardar(lista); } catch (err) { toast('No se pudo guardar: ' + err.message, 'err'); return; }
+  pintarLugaresAdmin(); toast('Lugar por defecto: ' + lista[i].nombre, 'ok');
+}
+async function lugarQuitar(i) {
+  if (!confirm('¿Quitar el lugar «' + _LUG[i].nombre + '»? Los días que lo tengan escrito mostrarán solo el nombre, sin mapa.')) return;
+  const lista = _LUG.filter((_, j) => j !== i);
+  if (lista.length && !lista.some(l => l.def)) lista[0].def = true;
+  try { await lugaresGuardar(lista); } catch (err) { toast('No se pudo guardar: ' + err.message, 'err'); return; }
+  _lugEd = null;
+  const dl = document.getElementById('lugares-dl'); if (dl) dl.innerHTML = _LUG.map(l => `<option value="${escH(l.nombre)}">`).join('');
+  pintarLugaresAdmin(); toast('Lugar quitado', 'ok');
+}
+
 function renderCalendario(c, dias) {
   c.innerHTML = '';
 
@@ -5927,8 +6093,11 @@ function renderCalendario(c, dias) {
         </div>
       </div>
       <p style="font-size:.72rem;color:var(--label3);margin:0">Se usan al generar el PDF desde <strong>Cuadrante → 📄 PDF</strong>. En los turnos sin cubrir el PDF enlaza al portal de sustituciones.</p>
-    </div>`;
+    </div>
+    <div id="lugares-box" style="background:var(--surface);padding:.85rem;border-radius:var(--r-md);box-shadow:var(--shadow-sm);border:1px solid var(--sep);margin-top:.65rem"></div>
+    <datalist id="lugares-dl">${(_LUG || []).map(l => `<option value="${escH(l.nombre)}">`).join('')}</datalist>`;
   c.appendChild(hdr);
+  pintarLugaresAdmin();
 
   if (!dias.length) {
     c.insertAdjacentHTML('beforeend', `<div class="empty"><span class="ei">📅</span><h4>Sin días configurados</h4><p>Añade el primer día con el formulario superior.</p></div>`);
@@ -6032,7 +6201,7 @@ function buildCalRow(d, i) {
         <option value="Escala" ${d.estancia==='Escala'?'selected':''}>Escala</option>
       </select>
       <input class="fc" id="cal-info-${i}" value="${escH(d.detalle||'')}" placeholder="🕓 Llegada prevista 13:00–15:00…" style="font-size:.7rem;padding:.26rem .5rem" oninput="S.calConfig[${i}].detalle=this.value">
-      <input class="fc" id="cal-muelle-${i}" value="${escH(d.muelle||'')}" placeholder="📍 Muelle (Delicias, Tablada…)" style="font-size:.7rem;padding:.26rem .5rem" oninput="S.calConfig[${i}].muelle=this.value">
+      <input class="fc" id="cal-muelle-${i}" value="${escH(d.muelle||'')}" list="lugares-dl" placeholder="📍 Lugar (vacío = el de por defecto)" title="Lugar del turno: elige uno de la lista de Lugares. Vacío = el lugar por defecto (★)" style="font-size:.7rem;padding:.26rem .5rem" oninput="S.calConfig[${i}].muelle=this.value">
     </div>
     <button class="btn btn-red btn-sm" onclick="removeDiaCalendario(${i})" style="flex-shrink:0" title="Eliminar día">🗑️</button>`;
   return row;
