@@ -193,6 +193,7 @@ details.cuenta>summary::-webkit-details-marker{display:none}
 details.cuenta>summary::after{content:'›';font-size:1rem;transition:transform .15s;margin-left:.1rem}
 details.cuenta[open]>summary::after{transform:rotate(90deg)}
 @media(min-width:900px){.wrap{max-width:720px}}
+.prox-baja{display:block;text-align:center;margin-top:.7rem;font-size:.74rem;font-weight:600;color:var(--red-dark);text-decoration:none}
 .prox-vacio{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;padding:1.3rem 1.2rem 1.2rem}
 .prox-vacio .pv-ico{width:48px;height:48px;border-radius:14px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:.35rem}
 .prox-vacio b{font-size:.98rem}
@@ -216,11 +217,11 @@ details.cuenta[open]>summary::after{transform:rotate(90deg)}
     <div class="sec-t" data-t="proximo">Tu próximo turno</div>
     <div class="card prox" id="prox"><div class="vacio"><div class="spinner"></div><span data-t="cargando">Cargando…</span></div></div>
   <div class="atajos">
-    <a class="atajo" href="sustituciones.html">
+    <a class="atajo" href="cuadrante.html#mios">
       <span class="ico" style="background:var(--red-soft)">📤</span>
       <b data-t="baja">Comunicar una baja</b><small data-t="bajaSub">No puedo ir a un turno</small>
     </a>
-    <a class="atajo" href="sustituciones.html#oferta">
+    <a class="atajo" href="cuadrante.html#faltan">
       <span class="ico" style="background:var(--green-soft)">✋</span>
       <b data-t="apuntarme">Apuntarme a turnos</b><small data-t="apuntarmeSub">Ver dónde faltan voluntarios</small>
     </a>
@@ -383,7 +384,7 @@ function pintarTurnos() {
   }
   const { mios, hoy, me } = DATOS;
   if (!mios.length) {
-    cont.innerHTML = `<div class="vacio">${T('sinTurnos')}<br><a href="sustituciones.html#oferta">${T('verFaltan')}</a></div>`;
+    cont.innerHTML = `<div class="vacio">${T('sinTurnos')}<br><a href="cuadrante.html#faltan">${T('verFaltan')}</a></div>`;
     return;
   }
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'short', timeZone: 'UTC' });
@@ -438,7 +439,7 @@ async function cambiarClave(ev) {
 // ══════════════════════════════════════════════════════════════
 I18N.textos({
   es: {
-    proximo: 'Tu próximo turno', verCuadranteCorto: 'Cuadrante del mes', verCuadranteSubCorto: 'Todos los turnos', comoLlegar: 'Cómo llegar', alCalCorto: '📅 Calendario', hoyMay: 'Hoy', manana: 'Mañana', enDias: 'En {n} días',
+    proximo: 'Tu próximo turno', bajaEste: '📤 Comunicar baja de este turno', verCuadranteCorto: 'Cuadrante del mes', verCuadranteSubCorto: 'Todos los turnos', comoLlegar: 'Cómo llegar', alCalCorto: '📅 Calendario', hoyMay: 'Hoy', manana: 'Mañana', enDias: 'En {n} días',
     alCal: '📅 Añadir a mi calendario',
     barcos: 'Barcos', llaveTu: '🔑 Llevas tú la llave', llaveLleva: '🔑 Lleva la llave: {n}', sinLlave: '🔑 Nadie del turno tiene llave todavía',
     seDioBaja: '{n} se ha dado de baja', seDieronBaja: '{n} se han dado de baja',
@@ -458,7 +459,7 @@ I18N.textos({
     ciNota: 'Solo tienes que hacerlo una vez por turno.',
   },
   en: {
-    proximo: 'Your next shift', verCuadranteCorto: 'Monthly rota', verCuadranteSubCorto: 'All shifts', comoLlegar: 'Directions', alCalCorto: '📅 Calendar', hoyMay: 'Today', manana: 'Tomorrow', enDias: 'In {n} days',
+    proximo: 'Your next shift', bajaEste: '📤 I can’t make this shift', verCuadranteCorto: 'Monthly rota', verCuadranteSubCorto: 'All shifts', comoLlegar: 'Directions', alCalCorto: '📅 Calendar', hoyMay: 'Today', manana: 'Tomorrow', enDias: 'In {n} days',
     alCal: '📅 Add to my calendar',
     barcos: 'Ships', llaveTu: '🔑 You carry the key', llaveLleva: '🔑 Key holder: {n}', sinLlave: '🔑 Nobody on this shift has a key yet',
     seDioBaja: '{n} has dropped out', seDieronBaja: '{n} have dropped out',
@@ -665,7 +666,7 @@ pintarTurnos = function () {
     return mensaje(`${T('errTurnos', { e: escH(DATOS.detalle) })}<br><a href="#" onclick="location.reload();return false">${T('reintentar')}</a>`);
   }
   const { mios, hoy, me } = DATOS;
-  if (!mios.length) { mensaje(''); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="sustituciones.html#oferta">${T('sinTurnosBtn')}</a></div>`; return; }
+  if (!mios.length) { mensaje(''); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#faltan">${T('sinTurnosBtn')}</a></div>`; return; }
   const fmtMes = new Intl.DateTimeFormat(I18N.locale, { month: 'short', timeZone: 'UTC' });
   const fmtDia = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', timeZone: 'UTC' });
   const fmtLargo = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -710,9 +711,10 @@ pintarTurnos = function () {
       <div class="prox-btns">
         ${lg ? `<a class="ir" href="${urlLlegar(lg)}" target="_blank" rel="noopener">🧭 ${T('comoLlegar')}</a>` : ''}
         <button type="button" class="${lg ? 'cal2' : ''}" onclick="abrirCalendario('${sig.fecha}','${escH(sig.rango)}')">${lg ? T('alCalCorto') : T('alCal')}</button>
-      </div>`;
+      </div>
+      <a class="prox-baja" href="cuadrante.html#dia=${sig.fecha}">${T('bajaEste')}</a>`;
     montarMapa(lg);
-  } else { prox.hidden = false; prox.classList.remove('lleno'); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="sustituciones.html#oferta">${T('sinTurnosBtn')}</a></div>`; }
+  } else { prox.hidden = false; prox.classList.remove('lleno'); prox.innerHTML = `<div class="prox-vacio"><div class="pv-ico">🗓️</div><b>${T('sinTurnos')}</b><small>${T('sinTurnosSub')}</small><a class="pv-btn" href="cuadrante.html#faltan">${T('sinTurnosBtn')}</a></div>`; }
   // ── El resto de mis turnos ──
   const resto = mios.filter(x => x !== sig);
   document.getElementById('resto-t').hidden = !resto.length;
@@ -744,7 +746,7 @@ function pintarExtra() {
   const fmt = new Intl.DateTimeFormat(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   nec.innerHTML = EXTRA.necesitan.length ? EXTRA.necesitan.map(x => {
     const falta = MIN_EQ - x.van.length;
-    return `<a class="nec" href="sustituciones.html#oferta">
+    return `<a class="nec" href="cuadrante.html#dia=${x.fecha}">
       <div class="nec-f">${mayus(fmt.format(new Date(x.fecha + 'T12:00:00Z'))).replace('.', '')}</div>
       <div class="nec-i"><b>${escH(I18N.idioma === 'en' ? x.rango.replace(' a ', ' – ') : x.rango)}</b>
         <small>${x.van.length ? x.van.map(v => escH(titulo(v.nombre).split(' ')[0])).join(', ') : T('sinNadie')}</small></div>

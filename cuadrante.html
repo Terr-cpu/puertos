@@ -161,7 +161,7 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-marca.hoy{background:var(--blue);color:#fff}
 .cq-barcos{font-size:.74rem;color:var(--label2);margin-top:.25rem}
 .cq-turno{margin-top:.65rem;padding:.65rem .75rem;border-radius:14px;background:var(--surface2);border-left:4px solid var(--label4)}
-.cq-turno.cq-mio-t{background:#fbf5e6;border-left-color:var(--gold)}
+.cq-turno.cq-mio-t{background:#fff;border-left-color:var(--navy);box-shadow:0 0 0 1px var(--sep)}
 .cq-turno.cq-anulado{opacity:.6}
 .cq-turno-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .cq-hora{font-size:.88rem;font-weight:700}
@@ -172,12 +172,12 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-est.cq-gris{background:#e5e5ea;color:var(--label3)}
 .cq-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
 .cq-chip{font-size:.74rem;font-weight:600;background:#fff;border:1px solid var(--sep);border-radius:999px;padding:.18rem .6rem}
-.cq-chip.cq-yo{background:var(--gold);border-color:var(--gold);color:#0a1628}
+.cq-chip.cq-yo{background:var(--navy);border-color:var(--navy);color:#fff}
 .cq-chip i{font-style:normal;font-weight:500;opacity:.75}
 .cq-apuntate{display:inline-block;margin-top:.5rem;font:700 .74rem 'Sora',system-ui,sans-serif;color:#fff;background:var(--green-dark);border-radius:10px;padding:.38rem .75rem;text-decoration:none}
 .cq-est.cq-azul{background:var(--blue-soft);color:var(--blue)}
 .cq-chip.cq-pend{background:transparent;border:1.5px dashed var(--blue);color:var(--blue)}
-.cq-chip.cq-pend.cq-yo{background:#fbf0cf;border-color:var(--gold);color:#0a1628}
+.cq-chip.cq-pend.cq-yo{background:#fff;border:1.5px dashed var(--navy);color:var(--navy)}
 .cq-nota{margin-top:.5rem;font-size:.74rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.45rem .6rem}
 .cq-nota.suave{background:none;padding:0;color:var(--blue)}
 .cq-hero{padding:1.1rem 1.5rem 3.6rem}
@@ -205,10 +205,10 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-c.sin .n{color:var(--label4);font-weight:500}
 .cq-c.pasado{opacity:.45}
 .cq-c.hoy .n{background:var(--blue);color:#fff;border-radius:7px;padding:0 .3rem}
-.cq-c.mio{box-shadow:inset 0 0 0 2px var(--gold);background:#fbf5e6}
+.cq-c.mio{box-shadow:inset 0 0 0 2px var(--navy);background:#fff}
 .cq-c.sel{background:var(--navy);border-color:var(--navy);box-shadow:0 4px 12px rgba(10,22,40,.25)}
 .cq-c.sel .n{color:#fff}
-.cq-c.sel.mio{box-shadow:inset 0 0 0 2px var(--gold),0 4px 12px rgba(10,22,40,.25)}
+.cq-c.sel.mio{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--navy),0 4px 12px rgba(10,22,40,.25)}
 .cq-c.tenue{opacity:.25}
 .cq-c .puntos{display:flex;gap:3px;min-height:7px}
 .cq-c .puntos i,.cq-ley i{width:7px;height:7px;border-radius:50%;display:inline-block}
@@ -216,7 +216,7 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .p-verde{background:#1a9648}.p-ambar{background:#e07b00}.p-azul{background:#0071e3}.p-rojo{background:#d93025}.p-gris{background:#aeaeb2}
 .cq-ley{display:flex;flex-wrap:wrap;gap:.35rem .8rem;justify-content:center;margin-top:.7rem;font-size:.64rem;color:var(--label3)}
 .cq-ley i{margin-right:.25rem;vertical-align:-1px}
-.cq-ley i.anillo{background:#fbf5e6;box-shadow:inset 0 0 0 1.5px var(--gold);width:10px;height:10px;border-radius:3px}
+.cq-ley i.anillo{background:#fff;box-shadow:inset 0 0 0 1.5px var(--navy);width:10px;height:10px;border-radius:3px}
 .cq-det{padding:.9rem 1rem}
 .cq-det-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.2rem}
 .cq-det-t{flex:1;min-width:0;text-align:center}
@@ -253,6 +253,48 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-lugar-ir{flex-shrink:0;background:var(--navy,#0a1628);color:#fff;text-decoration:none;font-weight:700;font-size:.76rem;padding:.45rem .75rem;border-radius:999px;white-space:nowrap}
 .cq-lugar.sin-mapa .cq-lugar-pie{padding:.5rem .75rem}
 @media print{.cq-lugar{display:none}}
+
+/* Acciones del turno (apuntarse, baja…) y hoja de confirmación */
+.cq-acc{display:inline-block;margin-top:.5rem;font:700 .74rem 'Sora',system-ui,sans-serif;border-radius:10px;padding:.42rem .8rem;cursor:pointer;border:1px solid transparent}
+.cq-acc.verde{background:var(--green-dark);color:#fff}
+.cq-acc.rojo{background:#fff;color:var(--red-dark);border-color:rgba(192,57,43,.3)}
+.cq-acc.suave{background:#fff;color:var(--label2);border-color:var(--sep)}
+.cq-mibaja{margin-top:.5rem;font-size:.74rem;color:var(--red-dark);background:var(--red-soft);border-radius:10px;padding:.42rem .6rem}
+.cq-hoja{position:fixed;inset:0;z-index:2000;background:rgba(10,22,40,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
+.cq-hoja.abierta{background:rgba(10,22,40,.45)}
+.cq-hoja-c{width:100%;max-width:460px;background:var(--surface);border-radius:22px 22px 0 0;padding:1.2rem 1.2rem calc(1.1rem + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.cq-hoja.abierta .cq-hoja-c{transform:none}
+@media(min-width:600px){.cq-hoja{align-items:center}.cq-hoja-c{border-radius:22px}}
+.cq-hoja-t{font-weight:800;font-size:1.05rem;text-align:center}
+.cq-hoja-turno{margin:.8rem 0 .2rem;padding:.65rem .85rem;border-radius:14px;background:var(--blue-soft);border-left:4px solid var(--blue);display:flex;flex-direction:column;gap:.1rem}
+.cq-hoja-turno small{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.cq-hoja-turno b{font-size:1.05rem}
+.cq-hoja-turno.baja{background:var(--red-soft);border-left-color:var(--red)}
+.cq-hoja-turno.baja small{color:var(--red-dark)}
+.cq-hoja-turno.apuntar{background:var(--green-soft);border-left-color:var(--green-dark)}
+.cq-hoja-turno.apuntar small{color:var(--green-dark)}
+.cq-hoja p{font-size:.8rem;color:var(--label2);line-height:1.5;margin:.6rem 0 .9rem;text-align:center}
+.cq-hoja-si,.cq-hoja-no{display:block;width:100%;font:700 .88rem 'Sora',system-ui,sans-serif;border-radius:14px;padding:.8rem;cursor:pointer;border:none}
+.cq-hoja-si{background:var(--navy);color:#fff}
+.cq-hoja-si.apuntar{background:var(--green-dark)}
+.cq-hoja-si.baja{background:var(--red-dark)}
+.cq-hoja-no{background:none;color:var(--label2);margin-top:.35rem}
+.cq-toast{position:fixed;left:50%;top:calc(.8rem + env(safe-area-inset-top));transform:translateX(-50%);z-index:2100;max-width:92vw;background:var(--navy);color:#fff;font-size:.8rem;font-weight:600;padding:.7rem 1rem;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s}
+.cq-toast.err{background:var(--red-dark)}
+.cq-toast.fuera{opacity:0}
+.cq-acc.verde-suave{background:#fff;color:var(--green-dark);border-color:rgba(26,150,72,.35)}
+.cq-ocup{display:flex;align-items:center;gap:.45rem;margin-top:.4rem;font-size:.72rem;font-weight:600;color:var(--label2)}
+.cq-ocup.nadie{color:var(--red-dark)}
+.cq-ocup.faltan{color:#9a5500}
+.cq-plazas{display:inline-flex;gap:3px}
+.cq-plazas i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--label4);display:inline-block}
+.cq-plazas i.c{background:var(--green-dark);box-shadow:none}
+.cq-plazas i.p{box-shadow:inset 0 0 0 1.5px var(--blue);background:var(--blue-soft)}
+.cq-plazas i.extra{margin-left:3px}
+.cq-mipend{margin-top:.55rem;font-size:.76rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.55rem .7rem}
+.cq-mipend .cq-acc{margin-top:.45rem}
+.cq-hoja p.cq-hoja-ctx{color:var(--label1);margin-bottom:0}
+@media print{.cq-acc,.cq-mibaja,.cq-mipend{display:none!important}}
 </style>
 </head>
 <body>
@@ -303,6 +345,20 @@ I18N.textos({
     sinTurnosDia: 'Este día no hay turnos.', diaAnt: 'Día anterior con turnos', diaSig: 'Siguiente día con turnos',
     semana: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], pTurno: 'Turno', pVan: 'Van', pEstado: 'Estado',
     comoLlegar: 'Cómo llegar', verMapa: 'Abrir en el mapa', pLugar: 'Lugar',
+    bBaja: '📤 Comunicar baja', bCancelar: '✕ Cancelar mi apunte', bDeshacer: '↩︎ Deshacer mi baja', tuBaja: '📤 Has comunicado tu baja para este turno.',
+    hApuntarT: '¿Te apuntas a este turno?', hApuntarX: 'Quedará <b>pendiente</b> hasta que lo confirme el hermano responsable.', hApuntarB: '✋ Sí, apuntarme',
+    hBajaT: '¿Comunicar tu baja?', hBajaX: 'El hermano responsable recibirá el aviso para buscar a alguien que te sustituya. Si cambias de idea, puedes deshacerla desde aquí.', hBajaB: '📤 Sí, comunicar baja',
+    hCancelarT: '¿Cancelar tu apunte?', hCancelarX: 'Dejarás de estar apuntado a este turno.', hCancelarB: 'Sí, cancelar apunte',
+    hDeshacerT: '¿Deshacer tu baja?', hDeshacerX: 'Vuelves al equipo de este turno, como estabas antes de comunicar la baja.', hDeshacerB: '↩︎ Sí, vuelvo al turno',
+    volver: 'Volver', okApunte: '✋ Te has apuntado. Falta la confirmación del hermano responsable.', okBaja: '📤 Baja comunicada. ¡Gracias por avisar!',
+    okCancelar: 'Apunte cancelado.', okDeshacer: '↩︎ Has vuelto al turno.', errLleno: 'Este turno ya tiene 4 voluntarios apuntados.', errAccion: 'No se ha podido guardar ({e}). Inténtalo de nuevo.',
+    oNadie: 'Nadie apuntado todavía', oVan1: '1 apuntado de {m}', oVanN: '{n} apuntados de {m}',
+    oLibre: 'Queda 1 plaza de refuerzo', oLleno: 'Sin plazas libres',
+    bApPrimero: '✋ Apúntate · serías el primero', bApRefuerzo: '＋ Apúntate de refuerzo',
+    miPend: '⏳ <b>Te has apuntado.</b> Falta la confirmación del hermano responsable.',
+    hxNadie: 'Ahora mismo <b>no hay nadie apuntado</b>: serías el primero.',
+    hxVan: 'Ya van {n}: {nombres}. {falta}.', hxFalta1: 'Falta 1 voluntario', hxFaltaN: 'Faltan {n} voluntarios',
+    hxRefuerzo: 'El equipo ya está completo ({nombres}). Te apuntarías <b>de refuerzo</b>, en la última plaza libre.',
   },
   en: {
     _titulo: 'Rota · Seville Port Witnessing',
@@ -326,10 +382,24 @@ I18N.textos({
     sinTurnosDia: 'No shifts on this day.', diaAnt: 'Previous day with shifts', diaSig: 'Next day with shifts',
     semana: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], pTurno: 'Shift', pVan: 'Going', pEstado: 'Status',
     comoLlegar: 'Directions', verMapa: 'Open in maps', pLugar: 'Place',
+    bBaja: '📤 I can’t make it', bCancelar: '✕ Cancel my sign-up', bDeshacer: '↩︎ Undo', tuBaja: '📤 You told us you can’t make this shift.',
+    hApuntarT: 'Sign up for this shift?', hApuntarX: 'It will stay <b>pending</b> until the brother in charge confirms it.', hApuntarB: '✋ Yes, sign me up',
+    hBajaT: 'Let us know you can’t make it?', hBajaX: 'The brother in charge will be notified to find someone to replace you. If you change your mind, you can undo it here.', hBajaB: '📤 Yes, I can’t make it',
+    hCancelarT: 'Cancel your sign-up?', hCancelarX: 'You will no longer be signed up for this shift.', hCancelarB: 'Yes, cancel',
+    hDeshacerT: 'Undo?', hDeshacerX: 'You go back to this shift’s team, as before.', hDeshacerB: '↩︎ Yes, I’ll go',
+    volver: 'Back', okApunte: '✋ You are signed up. Awaiting confirmation from the brother in charge.', okBaja: '📤 Done. Thank you for letting us know!',
+    okCancelar: 'Sign-up cancelled.', okDeshacer: '↩︎ You are back on the shift.', errLleno: 'This shift already has 4 volunteers signed up.', errAccion: 'It could not be saved ({e}). Please try again.',
+    oNadie: 'Nobody signed up yet', oVan1: '1 of {m} signed up', oVanN: '{n} of {m} signed up',
+    oLibre: '1 backup place left', oLleno: 'No places left',
+    bApPrimero: '✋ Sign up · you would be the first', bApRefuerzo: '＋ Sign up as backup',
+    miPend: '⏳ <b>You have signed up.</b> Waiting for the brother in charge to confirm.',
+    hxNadie: 'Right now <b>nobody is signed up</b>: you would be the first.',
+    hxVan: '{n} already going: {nombres}. {falta}.', hxFalta1: '1 more volunteer needed', hxFaltaN: '{n} more volunteers needed',
+    hxRefuerzo: 'The team is already complete ({nombres}). You would join <b>as backup</b>, in the last free place.',
   },
 });
 I18N.selector(document.getElementById('hero'));
-const MIN_EQ = 3;
+const MIN_EQ = 3, MAX_EQ = 4;   // equipo mínimo y máximo de apuntados por turno (igual que Sustituciones)
 const SEMANA = { es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] };
 let SEL = null;   // día seleccionado (yyyy-mm-dd)
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -432,6 +502,7 @@ async function cargarMes(mes) {
     const t = turno(h.fecha, h.rango); if (!t) return;
     const id = k(h.fecha, h.rango) + '|' + h.voluntario_id;
     if (!conBaja.has(id) || apuntado.has(id)) t.van.push(h);
+    else if (h.voluntario_id === me()) t.miBaja = true;   // comunicó su baja: puede deshacerla
   });
   refs.forEach(r => {
     const t = turno(r.fecha, r.rango); if (!t) return;
@@ -458,6 +529,7 @@ function estadoTurno(t) {
   if (!t.van.length) return 'rojo';
   if (!t.van.some(v => !v.pendiente)) return 'azul';
   if (t.van.length < MIN_EQ) return 'ambar';
+  if (t.van.filter(v => !v.pendiente).length < MIN_EQ) return 'azul';
   return 'verde';
 }
 const pendienteDe = t => !t.anulado && t.van.some(v => v.pendiente);
@@ -583,17 +655,34 @@ function filaTurno(t, fecha, pasado) {
   let estado;
   if (t.anulado) estado = `<span class="cq-est cq-gris">${T('anulado')}</span>`;
   else if (!t.van.length) estado = `<span class="cq-est cq-rojo">${T('sinNadie')}</span>`;
-  else if (!confirmados.length) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`
-    + (faltan > 0 ? ` <span class="cq-est cq-ambar">${faltan === 1 ? T('faltaUno') : T('faltanN', { n: faltan })}</span>` : '');
+  else if (!confirmados.length) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`;
   else if (faltan > 0) estado = `<span class="cq-est cq-ambar">${faltan === 1 ? T('faltaUno') : T('faltanN', { n: faltan })}</span>`;
+  else if (confirmados.length < MIN_EQ) estado = `<span class="cq-est cq-azul">${T('faltaConf')}</span>`;
   else estado = `<span class="cq-est cq-verde">✓ ${T('completo')}</span>`;
+  // Plazas: ● confirmado, ◌ apuntado sin confirmar, ○ libre (máximo MAX_EQ)
+  const n = t.van.length;
+  const ocupTxt = !n ? T('oNadie')
+    : n < MIN_EQ ? T(n === 1 ? 'oVan1' : 'oVanN', { n, m: MIN_EQ })
+    : n < MAX_EQ ? T('oLibre') : T('oLleno');
+  const ocup = t.anulado ? '' : `<div class="cq-ocup ${!n ? 'nadie' : n < MIN_EQ ? 'faltan' : 'ok'}"><span class="cq-plazas">${
+    Array.from({ length: MAX_EQ }, (_, i) => `<i class="${i < confirmados.length ? 'c' : i < n ? 'p' : ''}${i === MIN_EQ ? ' extra' : ''}"></i>`).join('')
+  }</span>${ocupTxt}</div>`;
   // Nota: turno solo con apuntados (sin nadie confirmado) o con algunos apuntados aún por confirmar
   let nota = '';
   if (!t.anulado && pendientes.length && !confirmados.length)
     nota = `<div class="cq-nota">⏳ ${pendientes.length === 1 ? T('notaUno') : T('notaVarios', { n: pendientes.length })}</div>`;
-  else if (!t.anulado && pendientes.length)
-    nota = `<div class="cq-nota suave">${T('notaAlgunos', { nombres: pendientes.map(v => escH(titulo(v.nombre))).join(', ') })}</div>`;
-  const apuntate = !pasado && !t.anulado && faltan > 0 && !mio ? `<a class="cq-apuntate" href="sustituciones.html#oferta">✋ ${T('apuntate')}</a>` : '';
+  else if (!t.anulado && pendientes.some(v => v.voluntario_id !== me()))
+    nota = `<div class="cq-nota suave">${T('notaAlgunos', { nombres: pendientes.filter(v => v.voluntario_id !== me()).map(v => escH(titulo(v.nombre))).join(', ') })}</div>`;
+  const yoV = t.van.find(v => v.voluntario_id === me());
+  const btn = (acc, txt, cls = '') => `<button type="button" class="cq-acc ${cls}" data-acc="${acc}" data-f="${fecha}" data-r="${escH(t.rango)}">${txt}</button>`;
+  let apuntate = '';
+  if (!pasado && !t.anulado) {
+    if (yoV) apuntate = yoV.pendiente ? `<div class="cq-mipend">${T('miPend')}<br>${btn('cancelar', T('bCancelar'), 'suave')}</div>` : btn('baja', T('bBaja'), 'rojo');
+    else if (t.miBaja) apuntate = `<div class="cq-mibaja">${T('tuBaja')}</div>` + btn('deshacer', T('bDeshacer'), 'suave');
+    else if (!n) apuntate = btn('apuntar', T('bApPrimero'), 'verde');
+    else if (faltan > 0) apuntate = btn('apuntar', '✋ ' + T('apuntate'), 'verde');
+    else if (n < MAX_EQ) apuntate = btn('apuntar', T('bApRefuerzo'), 'verde-suave');
+  }
   const nombres = t.van.map(v => {
     const yo = v.voluntario_id === me();
     const tit = [v.tiene_llave ? T('llave') : '', v.pendiente ? T('pendienteChip') : ''].filter(Boolean).join(' · ');
@@ -601,6 +690,7 @@ function filaTurno(t, fecha, pasado) {
   }).join('');
   return `<div class="cq-turno ${mio ? 'cq-mio-t' : ''} ${t.anulado ? 'cq-anulado' : ''}">
     <div class="cq-turno-h"><span class="cq-hora">🕒 ${escH(rangoTxt(t.rango))}</span>${estado}</div>
+    ${ocup}
     ${nombres ? `<div class="cq-chips">${nombres}</div>` : ''}
     ${nota}
     ${apuntate}
@@ -621,6 +711,10 @@ async function irAMes(mes) {
   pintar();
   try { DATOS = await cargarMes(mes); } catch (e) { DATOS = { error: e.message }; }
   if (mes === MES) pintar();
+  if (mes === MES && IR_DETALLE && DATOS && !DATOS.error) {
+    IR_DETALLE = false;
+    if (window.innerWidth < 900) setTimeout(() => document.getElementById('detalle').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
 }
 document.getElementById('mes-ant').onclick = () => irAMes(sumaDias(MES + '-01', -1).slice(0, 7));
 document.getElementById('mes-sig').onclick = () => irAMes(sumaDias(MES + '-01', 32).slice(0, 7));
@@ -638,9 +732,104 @@ document.getElementById('layout').addEventListener('click', e => {
 });
 I18N.alCambiar(pintar);
 
+// ── Apuntarse / baja desde el turno ──
+let IR_DETALLE = false;
+const DIAS_N = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
+const semDia = f => { const d = +f.slice(8, 10); return { semana: d <= 7 ? 1 : d <= 14 ? 2 : d <= 21 ? 3 : d <= 28 ? 4 : 5, dia: DIAS_N[new Date(f + 'T12:00:00Z').getUTCDay()] }; };
+async function sbEnviar(metodo, tabla, params, cuerpo, prefer) {
+  const r = await fetch(Auth.URL + '/rest/v1/' + tabla + (params ? '?' + params : ''), {
+    method: metodo, headers: Auth.cabeceras({ Prefer: prefer || 'return=minimal' }), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  if (!r.ok) throw new Error('Error ' + r.status);
+}
+/** Hoja inferior de confirmación: devuelve true si el voluntario confirma. */
+function contextoApunte(fecha, rango) {
+  const T = I18N.t;
+  const t = ((DATOS?.dias || []).find(d => d.fecha === fecha)?.turnos || []).find(x => x.rango === rango);
+  if (!t) return '';
+  const n = t.van.length, nombres = t.van.map(v => escH(titulo(v.nombre))).join(', '), f = MIN_EQ - n;
+  return !n ? T('hxNadie') : n < MIN_EQ ? T('hxVan', { n, nombres, falta: f === 1 ? T('hxFalta1') : T('hxFaltaN', { n: f }) }) : T('hxRefuerzo', { nombres });
+}
+function confirmarHoja(acc, fecha, rango) {
+  const T = I18N.t, A = { apuntar: 'Apuntar', baja: 'Baja', cancelar: 'Cancelar', deshacer: 'Deshacer' }[acc];
+  const fmt = new Intl.DateTimeFormat(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return new Promise(ok => {
+    document.querySelectorAll('.cq-toast').forEach(x => x.remove());
+    const h = document.createElement('div');
+    h.className = 'cq-hoja';
+    h.innerHTML = `<div class="cq-hoja-c" role="dialog" aria-modal="true">
+      <div class="cq-hoja-t">${T('h' + A + 'T')}</div>
+      <div class="cq-hoja-turno ${acc}"><small>${escH(mayus(fmt.format(new Date(fecha + 'T12:00:00Z'))))}</small><b>🕒 ${escH(rangoTxt(rango))}</b></div>
+      ${acc === 'apuntar' ? `<p class="cq-hoja-ctx">${contextoApunte(fecha, rango)}</p>` : ''}
+      <p>${T('h' + A + 'X')}</p>
+      <button type="button" class="cq-hoja-si ${acc}">${T('h' + A + 'B')}</button>
+      <button type="button" class="cq-hoja-no">${T('volver')}</button>
+    </div>`;
+    const fin = v => { h.classList.remove('abierta'); setTimeout(() => h.remove(), 200); document.removeEventListener('keydown', esc); ok(v); };
+    const esc = e => { if (e.key === 'Escape') fin(false); };
+    h.onclick = e => { if (e.target === h) fin(false); };
+    h.querySelector('.cq-hoja-no').onclick = () => fin(false);
+    h.querySelector('.cq-hoja-si').onclick = () => fin(true);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(h);
+    requestAnimationFrame(() => h.classList.add('abierta'));
+  });
+}
+function aviso(txt, tipo) {
+  document.querySelectorAll('.cq-toast').forEach(x => x.remove());
+  const el = document.createElement('div');
+  el.className = 'cq-toast ' + (tipo || '');
+  el.textContent = txt;
+  document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('fuera'); setTimeout(() => el.remove(), 300); }, 3800);
+}
+async function accionTurno(acc, fecha, rango) {
+  const T = I18N.t, yo = me();
+  if (!yo || !(await confirmarHoja(acc, fecha, rango))) return;
+  const q = 'voluntario_id=eq.' + yo + '&fecha=eq.' + fecha + '&rango=eq.' + encodeURIComponent(rango);
+  try {
+    if (acc === 'apuntar') {
+      const ya = await sbGet('refuerzos', 'fecha=eq.' + fecha + '&rango=eq.' + encodeURIComponent(rango) + '&es_dia_completo=eq.false&select=id');
+      if (ya.length >= MAX_EQ) { aviso(T('errLleno'), 'err'); return; }
+      await sbEnviar('PATCH', 'bajas', q + '&activa=eq.true', { activa: false });   // si tenía baja, vuelve
+      const sd = semDia(fecha);
+      await sbEnviar('POST', 'refuerzos', '', [{ voluntario_id: yo, fecha, semana: sd.semana, dia: sd.dia, rango, es_dia_completo: false }], 'resolution=merge-duplicates,return=minimal');
+    } else if (acc === 'cancelar') {
+      await sbEnviar('DELETE', 'refuerzos', q);
+    } else if (acc === 'baja') {
+      const sd = semDia(fecha);
+      await sbEnviar('POST', 'bajas', 'on_conflict=voluntario_id,fecha,rango',
+        [{ voluntario_id: yo, fecha, semana: sd.semana, dia: sd.dia, rango, activa: true }], 'resolution=merge-duplicates,return=minimal');
+      await sbEnviar('DELETE', 'refuerzos', q);   // si además estaba apuntado, deja de estarlo
+    } else if (acc === 'deshacer') {
+      await sbEnviar('PATCH', 'bajas', q + '&activa=eq.true', { activa: false });
+    }
+    aviso(T({ apuntar: 'okApunte', cancelar: 'okCancelar', baja: 'okBaja', deshacer: 'okDeshacer' }[acc]), 'ok');
+  } catch (e) {
+    aviso(T('errAccion', { e: e.message }), 'err');
+  }
+  CACHE.delete(fecha.slice(0, 7));
+  SEL = fecha;
+  irAMes(fecha.slice(0, 7));
+}
+document.getElementById('layout').addEventListener('click', e => {
+  const b = e.target.closest('[data-acc]'); if (!b) return;
+  e.stopPropagation();
+  accionTurno(b.dataset.acc, b.dataset.f, b.dataset.r);
+}, true);
+
+// Enlaces desde el inicio: #mios, #faltan o #dia=AAAA-MM-DD
+(function () {
+  const h = location.hash.slice(1);
+  if (h === 'mios' || h === 'faltan' || h === 'pend') FILTRO = h;
+  const m = /^dia=(\d{4}-\d{2}-\d{2})$/.exec(h);
+  if (m) { SEL = m[1]; MES = m[1].slice(0, 7); }
+  if (h) IR_DETALLE = true;   // en el móvil, bajar directamente al turno
+})();
+
 (async function () {
   YO = await Auth.requerir('voluntario');
   Auth.barra(YO);
+  if (MES < MES_MIN || MES > MES_MAX) { MES = MES_MIN; SEL = null; }
   irAMes(MES);
 })();
 </script>
