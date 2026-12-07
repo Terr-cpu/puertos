@@ -69,7 +69,10 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .turno .eq{font-size:.72rem;color:var(--label2);margin-top:.35rem;line-height:1.45}
 .est{display:inline-block;font-size:.62rem;font-weight:700;padding:.12rem .45rem;border-radius:6px;margin-left:.35rem;vertical-align:middle}
 .est.conf{background:var(--green-soft);color:var(--green-dark)}
-.est.apunte{background:var(--purple-soft);color:var(--purple)}
+.est.apunte{background:var(--blue-soft);color:var(--blue)}
+.prox-conf{margin-top:.6rem;font-size:.76rem;line-height:1.45;border-radius:12px;padding:.55rem .75rem}
+.prox-conf.pend{background:var(--blue-soft);color:#0b4f9c}
+.prox-conf.ok{background:var(--green-soft);color:var(--green-dark)}
 .est.baja{background:var(--red-soft);color:var(--red-dark)}
 .est.anulado{background:var(--surface2);color:var(--label3)}
 .turno.apagado .hora,.turno.apagado .fecha{opacity:.5}
@@ -259,7 +262,7 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 /* Acciones del turno (apuntarse, baja…) y hoja de confirmación */
 .cq-acc{display:inline-block;margin-top:.5rem;font:700 .74rem 'Sora',system-ui,sans-serif;border-radius:10px;padding:.42rem .8rem;cursor:pointer;border:1px solid transparent}
 .cq-acc.verde{background:var(--green-dark);color:#fff}
-.cq-acc.rojo{background:#fff;color:var(--red-dark);border-color:rgba(192,57,43,.3)}
+.cq-acc.rojo{background:var(--red-dark);color:#fff;border-color:var(--red-dark);box-shadow:0 2px 6px rgba(192,57,43,.25)}
 .cq-acc.suave{background:#fff;color:var(--label2);border-color:var(--sep)}
 .cq-mibaja{margin-top:.5rem;font-size:.74rem;color:var(--red-dark);background:var(--red-soft);border-radius:10px;padding:.42rem .6rem}
 .cq-hoja{position:fixed;inset:0;z-index:2000;background:rgba(10,22,40,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
@@ -271,15 +274,16 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-hoja-turno{margin:.8rem 0 .2rem;padding:.65rem .85rem;border-radius:14px;background:var(--blue-soft);border-left:4px solid var(--blue);display:flex;flex-direction:column;gap:.1rem}
 .cq-hoja-turno small{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
 .cq-hoja-turno b{font-size:1.05rem}
-.cq-hoja-turno.baja{background:var(--red-soft);border-left-color:var(--red)}
-.cq-hoja-turno.baja small{color:var(--red-dark)}
+.cq-hoja-turno.baja,.cq-hoja-turno.cancelar{background:var(--red-soft);border-left-color:var(--red)}
+.cq-hoja-turno.baja,.cq-hoja-turno.cancelar{border-left-width:3px}
+.cq-hoja-turno.baja small,.cq-hoja-turno.cancelar small{color:var(--red-dark)}
 .cq-hoja-turno.apuntar{background:var(--green-soft);border-left-color:var(--green-dark)}
 .cq-hoja-turno.apuntar small{color:var(--green-dark)}
 .cq-hoja p{font-size:.8rem;color:var(--label2);line-height:1.5;margin:.6rem 0 .9rem;text-align:center}
 .cq-hoja-si,.cq-hoja-no{display:block;width:100%;font:700 .88rem 'Sora',system-ui,sans-serif;border-radius:14px;padding:.8rem;cursor:pointer;border:none}
 .cq-hoja-si{background:var(--navy);color:#fff}
 .cq-hoja-si.apuntar{background:var(--green-dark)}
-.cq-hoja-si.baja{background:var(--red-dark)}
+.cq-hoja-si.baja,.cq-hoja-si.cancelar{background:#d4574b}
 .cq-hoja-no{background:none;color:var(--label2);margin-top:.35rem}
 .cq-toast{position:fixed;left:50%;top:calc(.8rem + env(safe-area-inset-top));transform:translateX(-50%);z-index:2100;max-width:92vw;background:var(--navy);color:#fff;font-size:.8rem;font-weight:600;padding:.7rem 1rem;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .3s}
 .cq-toast.err{background:var(--red-dark)}
@@ -294,7 +298,15 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .cq-plazas i.p{box-shadow:inset 0 0 0 1.5px var(--blue);background:var(--blue-soft)}
 .cq-plazas i.extra{margin-left:3px}
 .cq-mipend{margin-top:.55rem;font-size:.76rem;line-height:1.45;color:#0b4f9c;background:var(--blue-soft);border-radius:10px;padding:.55rem .7rem}
-.cq-mipend .cq-acc{margin-top:.45rem}
+.cq-mipend .cq-acc{margin-top:.5rem}
+.cq-pendbox{padding:.85rem 1rem;border-left:4px solid var(--blue)}
+.cq-pendbox-t{font-size:.9rem;font-weight:800;color:#0b4f9c}
+.cq-pendbox p{font-size:.74rem;color:var(--label2);line-height:1.45;margin:.2rem 0 .3rem}
+.cq-pendrow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem 0;border-top:1px solid var(--sep)}
+.cq-pendrow:first-of-type{border-top:none}
+.cq-pendrow b{display:block;font-size:.8rem}
+.cq-pendrow span{font-size:.7rem;color:var(--label3)}
+.cq-pendrow .cq-acc{margin-top:0;flex-shrink:0}
 .cq-hoja p.cq-hoja-ctx{color:var(--label1);margin-bottom:0}
 .cq-est.cq-nuevo{background:var(--purple-soft);color:var(--purple)}
 .cq-turno.e-morado{border-left-color:var(--purple)}
@@ -426,7 +438,7 @@ I18N.textos({
     sinMios: 'No tienes turnos próximos', sinMiosSub: 'Si quieres, puedes apuntarte a algún turno.',
     irApuntar: '✋ Ver dónde apuntarme', irBaja: '📤 Comunicar una baja', verCuadrante: '📅 Ver el cuadrante completo',
     secMisPend: '⏳ Tus apuntes sin confirmar', secConf: '📋 Turnos del cuadrante', secConfSub: 'Ya tienen equipo asignado; puedes sumarte donde quede sitio.',
-    secNuevos: '🗓️ Sin asignar', pConf: '📋 Confirmados', pNuevos: '🗓️ Sin asignar', pMios: '⏳ Mis apuntes', introApuntar: 'Elige un día: hay plazas libres en {n} días.', introApuntar1: 'Hay plazas libres en 1 día.', deslizaDias: 'Desliza para ver más días', masDias: 'Más días', menosDias: 'Días anteriores', diaSigAp: 'Siguiente día con plazas →', diaAntAp: '← Día anterior', leyMorado: 'Borde morado: turno aún sin equipo asignado', leyOtros: 'con equipo en el cuadrante', misPend1: '⏳ Tienes 1 apunte pendiente de confirmar', misPendN: '⏳ Tienes {n} apuntes pendientes de confirmar', sinLibres: 'Ahora mismo no hay turnos con plazas libres. ¡Gracias por estar pendiente!', van: 'Van:',
+    secNuevos: '🗓️ Sin asignar', pConf: '📋 Confirmados', pNuevos: '🗓️ Sin asignar', pMios: '⏳ Mis apuntes', pendT1: 'Te has apuntado a 1 turno', pendTN: 'Te has apuntado a {n} turnos', pendX: 'Falta la confirmación del hermano responsable. Cuando lo confirme, lo verás como confirmado en tu inicio.', bCancelarCorto: '✕ Cancelar', introApuntar: 'Elige un día: hay plazas libres en {n} días.', introApuntar1: 'Hay plazas libres en 1 día.', deslizaDias: 'Desliza para ver más días', masDias: 'Más días', menosDias: 'Días anteriores', diaSigAp: 'Siguiente día con plazas →', diaAntAp: '← Día anterior', leyMorado: 'Borde morado: turno aún sin equipo asignado', leyOtros: 'con equipo en el cuadrante', misPend1: '⏳ Tienes 1 apunte pendiente de confirmar', misPendN: '⏳ Tienes {n} apuntes pendientes de confirmar', sinLibres: 'Ahora mismo no hay turnos con plazas libres. ¡Gracias por estar pendiente!', van: 'Van:',
     sinConf: 'Ahora mismo no hay plazas libres en los turnos del cuadrante.', sinNuevos: 'Ahora mismo no hay turnos sin asignar.',
     oNadie: 'Nadie apuntado todavía', oVan1: '1 apuntado de {m}', oVanN: '{n} apuntados de {m}',
     oLibre: 'Queda 1 plaza de refuerzo', oLleno: 'Sin plazas libres',
@@ -473,7 +485,7 @@ I18N.textos({
     sinMios: 'You have no upcoming shifts', sinMiosSub: 'If you like, you can sign up for a shift.',
     irApuntar: '✋ See where to sign up', irBaja: '📤 I can’t make a shift', verCuadrante: '📅 See the whole rota',
     secMisPend: '⏳ Your sign-ups awaiting confirmation', secConf: '📋 Shifts on the rota', secConfSub: 'They already have a team; you can join where there is room.',
-    secNuevos: '🗓️ Unassigned', pConf: '📋 Confirmed', pNuevos: '🗓️ Unassigned', pMios: '⏳ My sign-ups', introApuntar: 'Choose a day: there are free places on {n} days.', introApuntar1: 'There are free places on 1 day.', deslizaDias: 'Swipe to see more days', masDias: 'More days', menosDias: 'Earlier days', diaSigAp: 'Next day with places →', diaAntAp: '← Previous day', leyMorado: 'Purple edge: shift with no team assigned yet', leyOtros: 'team already on the rota', misPend1: '⏳ You have 1 sign-up awaiting confirmation', misPendN: '⏳ You have {n} sign-ups awaiting confirmation', sinLibres: 'Right now there are no shifts with free places. Thanks for checking!', van: 'Going:',
+    secNuevos: '🗓️ Unassigned', pConf: '📋 Confirmed', pNuevos: '🗓️ Unassigned', pMios: '⏳ My sign-ups', pendT1: 'You have signed up for 1 shift', pendTN: 'You have signed up for {n} shifts', pendX: 'Waiting for the brother in charge to confirm. Once confirmed, it will show as confirmed on your home page.', bCancelarCorto: '✕ Cancel', introApuntar: 'Choose a day: there are free places on {n} days.', introApuntar1: 'There are free places on 1 day.', deslizaDias: 'Swipe to see more days', masDias: 'More days', menosDias: 'Earlier days', diaSigAp: 'Next day with places →', diaAntAp: '← Previous day', leyMorado: 'Purple edge: shift with no team assigned yet', leyOtros: 'team already on the rota', misPend1: '⏳ You have 1 sign-up awaiting confirmation', misPendN: '⏳ You have {n} sign-ups awaiting confirmation', sinLibres: 'Right now there are no shifts with free places. Thanks for checking!', van: 'Going:',
     sinConf: 'Right now there are no free places on the rota shifts.', sinNuevos: 'Right now there are no unassigned shifts.',
     oNadie: 'Nobody signed up yet', oVan1: '1 of {m} signed up', oVanN: '{n} of {m} signed up',
     oLibre: '1 backup place left', oLleno: 'No places left',
@@ -766,7 +778,7 @@ function filaTurno(t, fecha, pasado, enLista) {
   const btn = (acc, txt, cls = '') => `<button type="button" class="cq-acc ${cls}" data-acc="${acc}" data-f="${fecha}" data-r="${escH(t.rango)}">${txt}</button>`;
   let apuntate = '';
   if (!pasado && !t.anulado) {
-    if (yoV) apuntate = yoV.pendiente ? `<div class="cq-mipend">${T('miPend')}<br>${btn('cancelar', T('bCancelar'), 'suave')}</div>` : btn('baja', T('bBaja'), 'rojo');
+    if (yoV) apuntate = yoV.pendiente ? `<div class="cq-mipend">${T('miPend')}<br>${btn('cancelar', T('bCancelar'), 'rojo')}</div>` : btn('baja', T('bBaja'), 'rojo');
     else if (t.miBaja) apuntate = `<div class="cq-mibaja">${T('tuBaja')}</div>` + btn('deshacer', T('bDeshacer'), 'suave');
     else if (!n) apuntate = btn('apuntar', T('bApPrimero'), 'verde');
     else if (faltan > 0) apuntate = btn('apuntar', '✋ ' + T('apuntate'), 'verde');
@@ -788,7 +800,7 @@ function filaTurno(t, fecha, pasado, enLista) {
 
 // ── Pantallas de acción (#baja, #apuntar): listas sencillas, sin calendario ──
 let MODO = null;   // null = cuadrante con calendario; 'baja' | 'apuntar'
-let MISPEND_ABIERTO = false, DIA_AP = null, DIAS_DESLIZADO = false;   // día elegido en «Apuntarme»   // «Mis apuntes» desplegado en «Apuntarme»
+let DIA_AP = null, DIAS_DESLIZADO = false;   // día elegido en «Apuntarme»   // «Mis apuntes» desplegado en «Apuntarme»
 const mesesVisibles = () => { const r = []; for (let m = MES_MIN; m <= MES_MAX; m = sumaDias(m + '-01', 32).slice(0, 7)) r.push(m); return r; };
 async function irAAcciones() {
   DATOS = null;
@@ -853,7 +865,17 @@ function pintarAcciones() {
         <span class="pts">${ts.map(({ t }) => `<i class="p-${estadoTurno(t)}"></i>`).join('')}</span></button>`;
     }).join('')}</div><button type="button" class="cq-dias-fl der" aria-label="${escH(T('masDias'))}">›</button></div>
       <div class="cq-dias-hint">${T('deslizaDias')} <span>→</span></div>`;
-    cont.innerHTML = (misPend.length ? `<details class="card cq-mispend"${MISPEND_ABIERTO ? ' open' : ''}><summary>${misPend.length === 1 ? T('misPend1') : T('misPendN', { n: misPend.length })}</summary>${porDia(misPend)}</details>` : '')
+    // Tus apuntes pendientes: recuadro fijo arriba, una fila por turno con su botón para cancelar
+    const fC = new Intl.DateTimeFormat(I18N.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const pendBox = misPend.length ? `<section class="card cq-pendbox">
+        <div class="cq-pendbox-t">⏳ ${misPend.length === 1 ? T('pendT1') : T('pendTN', { n: misPend.length })}</div>
+        <p>${T('pendX')}</p>
+        ${misPend.map(({ d, t }) => { const lg = lugarDe(d); return `<div class="cq-pendrow">
+          <div><b>${escH(mayus(fC.format(new Date(d.fecha + 'T12:00:00Z'))).replace(/[.]/g, ''))} · ${escH(rangoTxt(t.rango))}</b>${lg ? `<span>📍 ${escH(lg.nombre)}</span>` : ''}</div>
+          <button type="button" class="cq-acc rojo" data-acc="cancelar" data-f="${d.fecha}" data-r="${escH(t.rango)}">${T('bCancelarCorto')}</button>
+        </div>`; }).join('')}
+      </section>` : '';
+    cont.innerHTML = pendBox
       + (fechas.length
         ? `<section class="card cq-lsec"><p class="cq-lsub">${fechas.length === 1 ? T('introApuntar1') : T('introApuntar', { n: fechas.length })}</p>${tira}
             ${porDia(delDia)}
@@ -876,7 +898,6 @@ function pintarAcciones() {
       w.querySelector('.der').onclick = () => tiraEl.scrollBy({ left: tiraEl.clientWidth * .8, behavior: 'smooth' });
       marcar();
     }
-    const det = cont.querySelector('.cq-mispend'); if (det) det.addEventListener('toggle', () => { MISPEND_ABIERTO = det.open; });
   }
 }
 function cambiarModo(m) {
@@ -965,7 +986,7 @@ function confirmarHoja(acc, fecha, rango) {
     document.querySelectorAll('.cq-toast').forEach(x => x.remove());
     const h = document.createElement('div');
     h.className = 'cq-hoja';
-    h.innerHTML = `<div class="cq-hoja-c" role="dialog" aria-modal="true">
+    h.innerHTML = `<div class="cq-hoja-c ${acc}" role="dialog" aria-modal="true">
       <div class="cq-hoja-t">${T('h' + A + 'T')}</div>
       <div class="cq-hoja-turno ${acc}"><small>${escH(mayus(fmt.format(new Date(fecha + 'T12:00:00Z'))))}</small><b>🕒 ${escH(rangoTxt(rango))}</b></div>
       ${acc === 'apuntar' ? `<p class="cq-hoja-ctx">${contextoApunte(fecha, rango)}</p>` : ''}
