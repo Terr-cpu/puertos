@@ -248,6 +248,15 @@ button.gr-chip{font-family:inherit;cursor:pointer}
 .gr-temas button{flex-shrink:0;font:700 .74rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:rgba(255,255,255,.85);color:var(--label2);border-radius:999px;padding:.45rem .8rem;cursor:pointer;white-space:nowrap}
 .gr-temas button.on{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
 .gr-chips + .gr-det-t{margin-top:1rem}
+.gr-chip.nuevo{background:var(--blue-soft);border-color:rgba(0,113,227,.22);color:var(--blue)}
+.gr-ft-t.nuevo{color:var(--blue)}
+.gr-chips + .gr-ft-t{margin-top:.75rem}
+.gr-leyenda{font-size:.68rem;color:var(--label3);margin:-.3rem .1rem .55rem}
+.gr-leyenda .rojo{color:#b3261e}.gr-leyenda .azul{color:var(--blue)}
+.gr-h.nuevo .gr-h-p{background:var(--blue)}
+.gr-h.nuevo .gr-h-e{background:var(--blue-soft);color:var(--blue)}
+.gr-h-l span.nuevo{color:var(--blue)}
+.gr-h-l small{color:var(--label3);font-size:.64rem}
 .gr-tabs button{padding:.45rem .3rem;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:.15rem}
 .gr-tabs button i{font-style:normal;font-size:.95rem;line-height:1}
 .gr-tabs button i b{font-size:.66rem;vertical-align:2px}
@@ -350,7 +359,7 @@ I18N.textos({
     sinPermiso: 'Esta sección es solo para quien ayuda en la coordinación.', errCarga: 'No se ha podido cargar ({e}).',
     falta18: 'Falta activar esta sección: hay que ejecutar 18_formaciones.sql en Supabase.', registradaPor: 'Registrada por {n}',
     llave: 'Tiene llave', anadirA: 'Añadir a una formación', nadaFiltro: 'Nadie con este filtro.',
-    kTotal: 'hermanos', kCon: 'con formación', kSin: 'sin formación', kLlave: 'con llave', fTodas: 'Todas', fElige: 'Ver por formación', vLista: '☰ Lista', vTabla: '🎓 Por formación', rDe: '{n} de {t} la han recibido', rFaltan: 'Les falta ({n}):', rTodos: '✓ La han recibido todos los hermanos.', rAyuda: 'Toca un nombre para ver su ficha.', sForm: '🎓 Por formación', sHerm: '👤 Por hermano', pAyudaF: 'Quién no ha recibido aún cada formación. Toca un nombre para ver su ficha.', pAyudaH: 'Qué formaciones le faltan a cada hermano (primero los que tienen más). Toca un nombre para ver su ficha.', rAyudaReg: 'Formaciones que se han dado y quién asistió. Toca una para verla o editarla.', datos: 'Datos', sdA: 'Anciano', sdSM: 'Siervo ministerial', sdPR: 'Precursor regular', sdPA: 'Precursor auxiliar', sdP: 'Publicador', congr: 'Congregación {c}', hFalta1: 'Le falta 1', hFaltaN: 'Le faltan {n}', hAlDia: '✓ Al día', sinTemasTabla: 'Aún no hay formaciones registradas.', kRecibida: 'la han recibido', kFalta: 'les falta', pendiente: 'Le falta', faltanTema: 'Aún no la han recibido ({n})', todosTema: '✓ Todos los hermanos la han recibido.', verQuienes: '📋 Ver todos los pendientes',
+    kTotal: 'hermanos', kCon: 'con formación', kSin: 'sin formación', kLlave: 'con llave', fTodas: 'Todas', fElige: 'Ver por formación', vLista: '☰ Lista', vTabla: '🎓 Por formación', rDe: '{n} de {t} la han recibido', rFaltan: 'No asistieron ({n}):', rNuevos: 'Nuevos, pendientes de recibirla ({n}):', hNuevoN: 'Nuevo · {n} pendiente', hNuevoNs: 'Nuevo · {n} pendientes', hNoAsis: 'No asistió', hEntroDespues: 'entró después', leyenda: '<b class="rojo">Rojo</b>: estaba en el grupo y no asistió · <b class="azul">Azul</b>: entró después, pendiente de recibirla', rTodos: '✓ La han recibido todos los hermanos.', rAyuda: 'Toca un nombre para ver su ficha.', sForm: '🎓 Por formación', sHerm: '👤 Por hermano', pAyudaF: 'Quién no ha recibido aún cada formación. Toca un nombre para ver su ficha.', pAyudaH: 'Qué formaciones le faltan a cada hermano (primero los que tienen más). Toca un nombre para ver su ficha.', rAyudaReg: 'Formaciones que se han dado y quién asistió. Toca una para verla o editarla.', datos: 'Datos', sdA: 'Anciano', sdSM: 'Siervo ministerial', sdPR: 'Precursor regular', sdPA: 'Precursor auxiliar', sdP: 'Publicador', congr: 'Congregación {c}', hFalta1: 'Le falta 1', hFaltaN: 'Le faltan {n}', hAlDia: '✓ Al día', sinTemasTabla: 'Aún no hay formaciones registradas.', kRecibida: 'la han recibido', kFalta: 'les falta', pendiente: 'Le falta', faltanTema: 'No asistieron ({n})', todosTema: '✓ Todos los hermanos la han recibido.', verQuienes: '📋 Ver todos los pendientes',
     desde: 'En el grupo desde {f}', cerrar: 'Cerrar', nuevaCon: '＋ Nueva formación con él', sinFormLista: 'Sin formación',
   },
   en: {
@@ -372,7 +381,7 @@ I18N.textos({
     sinPermiso: 'This section is only for those who help with coordination.', errCarga: 'Could not load ({e}).',
     falta18: 'This section is not active yet: 18_formaciones.sql must be run in Supabase.', registradaPor: 'Recorded by {n}',
     llave: 'Key holder', anadirA: 'Add to a training', nadaFiltro: 'Nobody with this filter.',
-    kTotal: 'brothers', kCon: 'with training', kSin: 'without training', kLlave: 'key holders', fTodas: 'All', fElige: 'View by training', vLista: '☰ List', vTabla: '🎓 By training', rDe: '{n} of {t} have received it', rFaltan: 'Still need it ({n}):', rTodos: '✓ Every brother has received it.', rAyuda: 'Tap a name to open their card.', sForm: '🎓 By training', sHerm: '👤 By brother', pAyudaF: 'Who has not yet received each training. Tap a name to open their card.', pAyudaH: 'Which trainings each brother still needs (most first). Tap a name to open their card.', rAyudaReg: 'Trainings given and who attended. Tap one to view or edit it.', datos: 'Details', sdA: 'Elder', sdSM: 'Ministerial servant', sdPR: 'Regular pioneer', sdPA: 'Auxiliary pioneer', sdP: 'Publisher', congr: 'Congregation {c}', hFalta1: '1 pending', hFaltaN: '{n} pending', hAlDia: '✓ Up to date', sinTemasTabla: 'No training recorded yet.', kRecibida: 'have received it', kFalta: 'still need it', pendiente: 'Pending', faltanTema: 'Not received yet ({n})', todosTema: '✓ Every brother has received it.', verQuienes: '📋 See all pending',
+    kTotal: 'brothers', kCon: 'with training', kSin: 'without training', kLlave: 'key holders', fTodas: 'All', fElige: 'View by training', vLista: '☰ List', vTabla: '🎓 By training', rDe: '{n} of {t} have received it', rFaltan: 'Did not attend ({n}):', rNuevos: 'New, still to receive it ({n}):', hNuevoN: 'New · {n} pending', hNuevoNs: 'New · {n} pending', hNoAsis: 'Did not attend', hEntroDespues: 'joined later', leyenda: '<b class="rojo">Red</b>: was in the group and did not attend · <b class="azul">Blue</b>: joined later, still to receive it', rTodos: '✓ Every brother has received it.', rAyuda: 'Tap a name to open their card.', sForm: '🎓 By training', sHerm: '👤 By brother', pAyudaF: 'Who has not yet received each training. Tap a name to open their card.', pAyudaH: 'Which trainings each brother still needs (most first). Tap a name to open their card.', rAyudaReg: 'Trainings given and who attended. Tap one to view or edit it.', datos: 'Details', sdA: 'Elder', sdSM: 'Ministerial servant', sdPR: 'Regular pioneer', sdPA: 'Auxiliary pioneer', sdP: 'Publisher', congr: 'Congregation {c}', hFalta1: '1 pending', hFaltaN: '{n} pending', hAlDia: '✓ Up to date', sinTemasTabla: 'No training recorded yet.', kRecibida: 'have received it', kFalta: 'still need it', pendiente: 'Pending', faltanTema: 'Did not attend ({n})', todosTema: '✓ Every brother has received it.', verQuienes: '📋 See all pending',
     desde: 'In the group since {f}', cerrar: 'Close', nuevaCon: '＋ New training with him', sinFormLista: 'No training',
   },
 });
@@ -422,6 +431,18 @@ function recibioTema(vid, k) {
   const fs = E.formaciones.filter(f => ids.has(f.id) && E.asist.some(a => a.formacion_id === f.id && a.voluntario_id === vid));
   return fs.length ? String(fs[0].fecha).slice(0, 10) : '';
 }
+/** Día en que entró en el grupo: lo primero entre su alta en la app y su primer turno. */
+const altaDe = h => [h.desde && String(h.desde).slice(0, 10), h.primer_turno && String(h.primer_turno).slice(0, 10)].filter(Boolean).sort()[0] || '';
+/** 'si' (la recibió) · 'falto' (estaba en el grupo en alguna sesión de ese tema y no fue) ·
+ *  'nuevo' (entró después). Si la sesión guarda quién estaba (en_grupo, 23_formaciones_en_grupo.sql)
+ *  se usa esa lista; si no, su fecha de entrada. */
+function estadoTema(h, k) {
+  if (recibioTema(h.id, k)) return 'si';
+  const alta = altaDe(h);
+  const estaba = E.formaciones.filter(f => claveTema(f.tema) === k)
+    .some(f => Array.isArray(f.en_grupo) ? f.en_grupo.includes(h.id) : !alta || alta <= String(f.fecha).slice(0, 10));
+  return estaba ? 'falto' : 'nuevo';
+}
 const nombreDe = vid => titulo((E.hermanos.find(h => h.id === vid) || {}).nombre || '—');
 
 const ini = n => String(n || '?').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -449,26 +470,31 @@ function htmlTabla() {
   if (!ts.length) return `<div class="card"><div class="vacio">🎓<br>${T('sinTemasTabla')}</div></div>`;
   const sub = `<div class="gr-sub">${['form', 'herm'].map(v => `<button type="button" data-sub="${v}" class="${E.sub === v ? 'on' : ''}">${T(v === 'form' ? 'sForm' : 'sHerm')}</button>`).join('')}</div>`;
   if (E.sub === 'herm') {
-    const pend = new Map(E.hermanos.map(h => [h.id, ts.filter(t => !recibioTema(h.id, t.k))]));
-    const lista = [...E.hermanos].sort((a, b) => pend.get(b.id).length - pend.get(a.id).length || a.nombre.localeCompare(b.nombre));
-    return sub + `<p class="gr-tabla-ayuda">${T('pAyudaH')}</p><div class="card gr-hl">${lista.map(h => {
-      const f = pend.get(h.id), n = f.length;
-      return `<button type="button" class="gr-h${n ? '' : ' ok'}" data-abrir="${h.id}">
+    const pend = new Map(E.hermanos.map(h => [h.id, ts.map(t => ({ ...t, e: estadoTema(h, t.k) })).filter(t => t.e !== 'si')]));
+    const nF = id => pend.get(id).filter(t => t.e === 'falto').length;
+    const lista = [...E.hermanos].sort((a, b) => nF(b.id) - nF(a.id) || pend.get(b.id).length - pend.get(a.id).length || a.nombre.localeCompare(b.nombre));
+    return sub + `<p class="gr-tabla-ayuda">${T('pAyudaH')}</p><p class="gr-leyenda">${T('leyenda')}</p><div class="card gr-hl">${lista.map(h => {
+      const f = pend.get(h.id), n = f.length, falto = nF(h.id);
+      const cls = !n ? ' ok' : falto ? '' : ' nuevo';
+      const etiq = !n ? T('hAlDia') : falto ? T(n === 1 ? 'hFalta1' : 'hFaltaN', { n }) : T(n === 1 ? 'hNuevoN' : 'hNuevoNs', { n });
+      return `<button type="button" class="gr-h${cls}" data-abrir="${h.id}">
         <span class="gr-h-p"></span><span class="gr-h-n">${escH(titulo(h.nombre))}</span>
-        <span class="gr-h-e">${n ? T(n === 1 ? 'hFalta1' : 'hFaltaN', { n }) : T('hAlDia')}</span>
-        ${n ? `<span class="gr-h-l">${f.map(t => `<span>${escH(t.nombre)}</span>`).join('')}</span>` : ''}</button>`;
+        <span class="gr-h-e">${etiq}</span>
+        ${n ? `<span class="gr-h-l">${f.map(t => `<span class="${t.e}">${escH(t.nombre)}${t.e === 'nuevo' ? ` <small>(${T('hEntroDespues')})</small>` : ''}</span>`).join('')}</span>` : ''}</button>`;
     }).join('')}</div>`;
   }
-  return sub + `<p class="gr-tabla-ayuda">${T('pAyudaF')}</p>` + ts.map(t => {
-    const faltan = E.hermanos.filter(h => !recibioTema(h.id, t.k));
-    const n = tot - faltan.length, pc = tot ? Math.round(n * 100 / tot) : 0;
-    return `<div class="card gr-ft${faltan.length ? '' : ' ok'}">
+  return sub + `<p class="gr-tabla-ayuda">${T('pAyudaF')}</p><p class="gr-leyenda">${T('leyenda')}</p>` + ts.map(t => {
+    const faltan = E.hermanos.filter(h => estadoTema(h, t.k) === 'falto'), nuevos = E.hermanos.filter(h => estadoTema(h, t.k) === 'nuevo');
+    const n = tot - faltan.length - nuevos.length, pc = tot ? Math.round(n * 100 / tot) : 0;
+    return `<div class="card gr-ft${faltan.length || nuevos.length ? '' : ' ok'}">
       <div class="gr-ft-n">${escH(t.nombre)}</div>
       <div class="gr-ft-barra"><i style="width:${pc}%"></i></div>
       <div class="gr-ft-c">${T('rDe', { n, t: tot })}</div>
       ${faltan.length ? `<div class="gr-ft-t">${T('rFaltan', { n: faltan.length })}</div>
-        <div class="gr-chips">${faltan.map(h => `<button type="button" class="gr-chip falta" data-abrir="${h.id}">${escH(titulo(h.nombre))}</button>`).join('')}</div>`
-      : `<div class="gr-ft-todos">${T('rTodos')}</div>`}
+        <div class="gr-chips">${faltan.map(h => `<button type="button" class="gr-chip falta" data-abrir="${h.id}">${escH(titulo(h.nombre))}</button>`).join('')}</div>` : ''}
+      ${nuevos.length ? `<div class="gr-ft-t nuevo">${T('rNuevos', { n: nuevos.length })}</div>
+        <div class="gr-chips">${nuevos.map(h => `<button type="button" class="gr-chip nuevo" data-abrir="${h.id}">${escH(titulo(h.nombre))}</button>`).join('')}</div>` : ''}
+      ${faltan.length || nuevos.length ? '' : `<div class="gr-ft-todos">${T('rTodos')}</div>`}
     </div>`;
   }).join('');
 }
@@ -538,10 +564,11 @@ function pintarHoja() {
     ${f.notas ? `<p class="gr-f-notas">${escH(f.notas)}</p>` : ''}
     <div class="gr-chips">${ids.map(id => `<span class="gr-chip">${escH(nombreDe(id))}</span>`).join('')}</div>
     ${(() => {
-      const k = claveTema(f.tema), faltan = E.hermanos.filter(h => !recibioTema(h.id, k));
-      return `<div class="gr-det-t">${faltan.length ? T('faltanTema', { n: faltan.length }) : T('todosTema')}</div>
-        ${faltan.length ? `<div class="gr-chips">${faltan.map(h => `<span class="gr-chip falta">${escH(titulo(h.nombre))}</span>`).join('')}</div>
-        <button type="button" class="gr-btn suave ancho" data-ver-tema="${escH(k)}">${T('verQuienes')}</button>` : ''}`;
+      const k = claveTema(f.tema), faltan = E.hermanos.filter(h => estadoTema(h, k) === 'falto'), nuevos = E.hermanos.filter(h => estadoTema(h, k) === 'nuevo');
+      return `${faltan.length || nuevos.length ? '' : `<div class="gr-det-t">${T('todosTema')}</div>`}
+        ${faltan.length ? `<div class="gr-det-t">${T('faltanTema', { n: faltan.length })}</div><div class="gr-chips">${faltan.map(h => `<span class="gr-chip falta">${escH(titulo(h.nombre))}</span>`).join('')}</div>` : ''}
+        ${nuevos.length ? `<div class="gr-det-t">${T('rNuevos', { n: nuevos.length }).replace(/:$/, '')}</div><div class="gr-chips">${nuevos.map(h => `<span class="gr-chip nuevo">${escH(titulo(h.nombre))}</span>`).join('')}</div>` : ''}
+        ${faltan.length || nuevos.length ? `<button type="button" class="gr-btn suave ancho" data-ver-tema="${escH(k)}">${T('verQuienes')}</button>` : ''}`;
     })()}
     <div class="gr-hoja-pie"><button type="button" class="gr-btn rojo" data-borrar="${f.id}">${T('eliminar')}</button>
       <button type="button" class="gr-btn principal" data-editar="${f.id}">${T('editar')}</button></div>`;
@@ -611,7 +638,10 @@ async function guardarFormulario(btn) {
       if (quitar.length) await api('DELETE', `formacion_asistentes?formacion_id=eq.${id}&voluntario_id=in.(${quitar.join(',')})`, null, 'return=minimal');
       if (poner.length) await api('POST', 'formacion_asistentes', poner.map(v => ({ formacion_id: id, voluntario_id: v })), 'return=minimal');
     } else {
-      const fila = await api('POST', 'formaciones', { ...datos, creado_por: YO.voluntario?.nombre || YO.email }, 'return=representation');
+      const nueva = { ...datos, creado_por: YO.voluntario?.nombre || YO.email };
+      // Quién está en el grupo hoy (23_formaciones_en_grupo.sql): así luego se distingue al que no vino del que entró después
+      const fila = await api('POST', 'formaciones', { ...nueva, en_grupo: E.hermanos.map(h => h.id) }, 'return=representation')
+        .catch(e => /en_grupo/.test(e.message) ? api('POST', 'formaciones', nueva, 'return=representation') : Promise.reject(e));
       id = fila[0].id;
       if (f.sel.size) await api('POST', 'formacion_asistentes', [...f.sel].map(v => ({ formacion_id: id, voluntario_id: v })), 'return=minimal');
     }
