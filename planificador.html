@@ -3977,7 +3977,12 @@ async function loadVoluntarios(force) {
     window._volGrupos = { dejo: new Set(agg.voluntarios.sugeridos.map(r => r.id)), nuevo: new Set(agg.voluntarios.sinEstrenar.map(r => r.id)), dudoso: new Set(agg.voluntarios.sinEvidencia.map(r => r.id)) };
     const tieneHistoria = new Set([...base.asigs.map(a => a.id), ...raw.bajas.map(b => b.voluntario_id), ...raw.refs.map(r => r.voluntario_id)]);
     tabla.forEach(r => { r.historia = tieneHistoria.has(r.id); });
+    // Idiomas y congregación (20_datos_voluntarios.sql); sin esas columnas, la lista sigue igual
+    const datos = await sbGet('voluntarios', 'select=id,idiomas,congregacion').catch(() => []);
+    const dm = new Map(datos.map(d => [d.id, d]));
+    tabla.forEach(r => { const d = dm.get(r.id) || {}; r.idiomas = d.idiomas || []; r.congregacion = d.congregacion || ''; });
     window._volTabla = tabla;
+    window._volIdioma = window._volIdioma || '';
     window._volFiltro = window._volFiltro || 'activos';
     window._volBusca = '';
     c.innerHTML = `
@@ -3987,6 +3992,7 @@ async function loadVoluntarios(force) {
       </div>
       <div class="ev-filtros">
         <input class="fc" id="vol-busca" placeholder="🔍 Buscar…" style="max-width:190px" oninput="window._volBusca=this.value;renderListaVoluntarios()">
+        <select class="fc" id="vol-idioma" style="max-width:190px" onchange="window._volIdioma=this.value;renderListaVoluntarios()"></select>
         <span id="vol-pills" style="display:contents"></span>
       </div>
       <div id="vol-lista"></div>`;
@@ -4011,8 +4017,24 @@ function renderListaVoluntarios() {
   if (pills) pills.innerHTML = defs.map(([id, l, n]) => `<button class="ev-pill ${f === id ? 'on' : ''}" onclick="window._volFiltro='${id}';renderListaVoluntarios()">${l} ${n}</button>`).join('');
   let lista = f === 'activos' ? activos : f === 'sinact' ? sinAct : f === 'inactivos' ? inact : t;
   if (q) lista = lista.filter(r => r.nombre.toLowerCase().includes(q));
+  // Filtro por idioma: las opciones salen de los voluntarios de la lista actual, con cuántos lo hablan
+  const idiomaK = x => String(x).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const idiomas = new Map();
+  lista.forEach(r => new Set((r.idiomas || []).map(idiomaK)).forEach(k => {
+    const nom = (r.idiomas.find(x => idiomaK(x) === k) || k).trim();
+    const e = idiomas.get(k) || { nom: nom[0].toUpperCase() + nom.slice(1), n: 0 }; e.n++; idiomas.set(k, e);
+  }));
+  const selI = document.getElementById('vol-idioma'), ki = window._volIdioma;
+  if (selI) {
+    selI.hidden = !idiomas.size && !ki;
+    selI.innerHTML = `<option value="">🌐 Todos los idiomas</option>` + [...idiomas].sort((a, b) => b[1].n - a[1].n || a[1].nom.localeCompare(b[1].nom))
+      .map(([k, e]) => `<option value="${escH(k)}" ${k === ki ? 'selected' : ''}>${escH(e.nom)} (${e.n})</option>`).join('');
+    if (ki && !idiomas.has(ki)) selI.insertAdjacentHTML('beforeend', `<option value="${escH(ki)}" selected>${escH(ki)} (0)</option>`);
+  }
+  if (ki) lista = lista.filter(r => (r.idiomas || []).some(x => idiomaK(x) === ki));
   lista = [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre));
   const c = document.getElementById('vol-lista'); if (!c) return;
+  if (res && ki) res.textContent += ` · ${lista.length} hablan ${(idiomas.get(ki) || { nom: ki }).nom.toLowerCase()}`;
   if (!lista.length) { c.innerHTML = `<div class="empty"><span class="ei">${f === 'inactivos' ? '🚪' : '🔍'}</span><h4>${f === 'inactivos' ? 'Nadie fuera del grupo' : 'Sin resultados'}</h4>${f === 'inactivos' ? '<p>Aquí aparecerán los voluntarios que saques del grupo.</p>' : ''}</div>`; return; }
   c.innerHTML = lista.map((r, i) => {
     const nom = r.nombre, nAttr = escH(nom).replace(/'/g, '&#39;'), ini = nom.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -4025,6 +4047,7 @@ function renderListaVoluntarios() {
       <div class="vinfo2">
         <div class="vn">${escH(nom)}${r.llave ? ' <span style="font-size:.55rem;background:var(--navy);color:var(--gold);padding:.08rem .35rem;border-radius:3px">🔑 Llave</span>' : ''}${r.activo ? '' : ' <span style="font-size:.6rem;background:var(--surface2);color:var(--label3);padding:.08rem .4rem;border-radius:3px">Fuera del grupo</span>'}${{ dejo: ' <span title="Dejó de participar: su último turno fue hace más de ' + (window._volUmbral || 6) + ' meses y no tiene ninguno próximo" style="font-size:.7rem">💤</span>', nuevo: ' <span title="Nunca ha tenido un turno" style="font-size:.7rem">🆕</span>', dudoso: ' <span title="Sin turnos recientes, pero faltan meses registrados para saber si se fue" style="font-size:.7rem">❔</span>' }[_volSinActividad(r)] || ''}</div>
         <div class="vm2">${info}</div>
+        ${(r.idiomas || []).length || r.congregacion ? `<div class="vm2" style="margin-top:.1rem">${r.idiomas.length ? '🌐 ' + r.idiomas.map(x => idiomaK(x) === ki ? `<b style="color:var(--blue)">${escH(x)}</b>` : escH(x)).join(', ') : ''}${r.idiomas.length && r.congregacion ? ' · ' : ''}${r.congregacion ? '🏛️ ' + escH(r.congregacion) : ''}</div>` : ''}
       </div>
       <div class="vol-acts">${acts}</div><span class="vol-ir">›</span></div>`;
   }).join('');
