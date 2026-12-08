@@ -3988,7 +3988,10 @@ async function loadVoluntarios(force) {
     c.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
         <div id="vol-resumen" style="font-size:.82rem;color:var(--label3)"></div>
-        <button class="btn btn-green btn-sm" onclick="abrirNuevoVol()">+ Nuevo voluntario</button>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="exportarListaVoluntarios(this)" title="Descarga en Excel la lista que estás viendo (con los filtros aplicados)">📄 Exportar a Excel</button>
+          <button class="btn btn-green btn-sm" onclick="abrirNuevoVol()">+ Nuevo voluntario</button>
+        </div>
       </div>
       <div class="ev-filtros">
         <input class="fc" id="vol-busca" placeholder="🔍 Buscar…" style="max-width:190px" oninput="window._volBusca=this.value;renderListaVoluntarios()">
@@ -4051,6 +4054,84 @@ function renderListaVoluntarios() {
       </div>
       <div class="vol-acts">${acts}</div><span class="vol-ir">›</span></div>`;
   }).join('');
+}
+
+// ── Exportar la lista de voluntarios a Excel con el formato de la hoja «LISTA VOLUNTARIOS» ──
+// Exporta lo que se ve (filtro Activos/Fuera…, buscador e idioma). Necesita ExcelJS para los estilos.
+function _cargarExcelJS() {
+  if (window.ExcelJS) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar la librería de Excel (¿sin conexión?)'));
+    document.head.appendChild(sc);
+  });
+}
+async function exportarListaVoluntarios(btn) {
+  const ids = [...document.querySelectorAll('#vol-lista .vol-row2')].map(e => e.dataset.vid);
+  if (!ids.length) { toast('No hay voluntarios en la lista para exportar', 'err'); return; }
+  const txt = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Preparando…';
+  try {
+    const [, vols, disp] = await Promise.all([
+      _cargarExcelJS(),
+      sbGet('voluntarios', 'select=id,nombre,email,telefono,idiomas,congregacion,sirve_de,tiene_llave'),
+      sbGetAll('disponibilidad', 'select=voluntario_id').catch(() => []),
+    ]);
+    const conDispo = new Set(disp.map(d => d.voluntario_id));
+    const porId = new Map(vols.map(v => [v.id, v]));
+    const titulo = n => String(n || '').toLowerCase().replace(/(^|[\s(.-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    const filas = ids.map(id => porId.get(id)).filter(Boolean).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+    const MORADO = 'FF8E7CC3', AMARILLO = 'FFFFFF00', BORDE = { style: 'thin', color: { argb: 'FF000000' } };
+    const SI = '☑', NO = '☐', FUENTE = 'Palatino Linotype';
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'asispuerto.org';
+    const ws = wb.addWorksheet('LISTA VOLUNTARIOS', {
+      views: [{ state: 'frozen', ySplit: 1 }],
+      pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+        margins: { left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2 } },
+    });
+    ws.columns = [
+      { header: 'Horario confirmado', width: 13 }, { header: 'COMPLETADO', width: 12 }, { header: 'VOLUNTARIOS', width: 28 },
+      { header: 'TELEFONO', width: 12 }, { header: 'E-MAIL', width: 34 }, { header: 'IDIOMAS', width: 40 },
+      { header: 'CONGREGACION', width: 24 }, { header: 'SIRVE DE', width: 10 }, { header: 'TIENE LLAVE', width: 11 },
+    ];
+    filas.forEach(v => {
+      const idiomas = (v.idiomas || []).join(', '), sirve = (v.sirve_de || []).join(', ');
+      const completo = !!(v.telefono && v.email && idiomas && v.congregacion && sirve);
+      const r = ws.addRow([conDispo.has(v.id) ? SI : NO, completo ? SI : NO, titulo(v.nombre), v.telefono || '',
+        v.email ? { text: v.email, hyperlink: 'mailto:' + v.email } : '', idiomas, v.congregacion || '', sirve, v.tiene_llave ? SI : NO]);
+      r.height = 18;
+    });
+    ws.eachRow((row, n) => {
+      row.eachCell({ includeEmpty: true }, (c, col) => {
+        c.border = { top: BORDE, left: BORDE, bottom: BORDE, right: BORDE };
+        c.font = { name: FUENTE, size: 10 };
+        c.alignment = { vertical: 'middle', horizontal: [1, 2, 4, 9].includes(col) ? 'center' : 'left', wrapText: col === 6 };
+        if (n === 1) {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MORADO } };
+          c.font = { name: FUENTE, size: col === 1 ? 10 : 9, color: { argb: 'FFFFFFFF' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        } else {
+          if (col === 1) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AMARILLO } };
+          if ([1, 2, 9].includes(col)) c.font = { name: 'Segoe UI Symbol', size: 13 };
+          if (col === 5 && c.value) c.font = { name: FUENTE, size: 10, color: { argb: 'FF1155CC' }, underline: true };
+        }
+      });
+    });
+    ws.getRow(1).height = 30;
+    ws.autoFilter = { from: 'A1', to: 'I1' };
+
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = 'Voluntarios - LISTA VOLUNTARIOS ' + _evHoy() + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`📄 Lista exportada (${filas.length} voluntarios)`, 'ok');
+  } catch (e) {
+    toast('No se pudo exportar: ' + e.message, 'err');
+  } finally { btn.disabled = false; btn.textContent = txt; }
 }
 
 // ── Dar de baja del grupo (activo = false). Reversible; conserva todo el historial.
