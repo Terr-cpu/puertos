@@ -5564,7 +5564,9 @@ function _cpLibro(T, faltan) {
       'Puede editar disponibilidad': siNo(v.dispo_habilitada), 'Ayuda en la coordinación': siNo(v.gestiona_grupo),
       'Alta': tsX(v.creado_en),
     };
-    const ya = new Set(['id', 'nombre', 'email', 'activo', 'tiene_llave', 'max_sabados', 'max_domingos', 'dispo_habilitada', 'gestiona_grupo', 'creado_en']);
+    if ('telefono' in v) Object.assign(fila, { 'Teléfono': v.telefono || '', 'Congregación': v.congregacion || '',
+      'Sirve de': (v.sirve_de || []).join(', '), 'Idiomas': (v.idiomas || []).join(', ') });
+    const ya = new Set(['id', 'nombre', 'email', 'activo', 'tiene_llave', 'max_sabados', 'max_domingos', 'dispo_habilitada', 'gestiona_grupo', 'creado_en', 'telefono', 'congregacion', 'sirve_de', 'idiomas']);
     Object.keys(v).filter(k => !ya.has(k)).forEach(k => { fila[k] = _cpValor(v[k]); });
     fila['id'] = v.id;
     return fila;
@@ -8349,13 +8351,15 @@ async function abrirFicha(nombre, id) {
       .catch(() => sbGet('voluntarios', 'id=eq.' + id + '&select=id,nombre,tiene_llave,activo,creado_en'));
     // Hermanos y formaciones (18_formaciones.sql): si aún no está, se queda en undefined y no se enseña
     const gestionQ = sbGet('voluntarios', 'id=eq.' + id + '&select=gestiona_grupo').then(r => r[0] ? !!r[0].gestiona_grupo : undefined).catch(() => undefined);
+    // Datos de 20_datos_voluntarios.sql: si aún no está, se queda en undefined y no se enseña
+    const datosQ = sbGet('voluntarios', 'id=eq.' + id + '&select=telefono,idiomas,congregacion,sirve_de').then(r => r[0] || {}).catch(() => undefined);
     const formQ = sbGet('formacion_asistentes', 'voluntario_id=eq.' + id + '&select=formaciones(fecha,tema)').catch(() => null);
-    const [vol, disp, canc, anulR, gestiona, formsV] = await Promise.all([
+    const [vol, disp, canc, anulR, gestiona, formsV, datosV] = await Promise.all([
       volQuery,
       sbGet('disponibilidad', q + '&select=semana,dia,horario').catch(() => []),
       sbGet('actividad', q + '&tipo=eq.apunte_cancelado&select=id').catch(() => null),
       sbGet('turnos_no_realizados', 'origen=eq.anulado&select=fecha,rango').catch(() => []),
-      gestionQ, formQ,
+      gestionQ, formQ, datosQ,
     ]);
     const cuenta = new Map();
     baseS.asist.forEach(a => { if (a.fecha >= d60 && a.fecha < hoy) cuenta.set(a.id, (cuenta.get(a.id) || 0) + 1); });
@@ -8382,6 +8386,7 @@ async function abrirFicha(nombre, id) {
         <input class="fc" id="vol-email-${v.id}" type="email" value="${escH(v.email || '')}" placeholder="📧 Correo para avisos (opcional)" style="font-size:.76rem;padding:.4rem .6rem;flex:1">
         <button class="btn btn-ghost btn-sm" onclick="guardarEmailVol('${v.id}')" title="Guardar correo">💾</button>
       </div>
+      ${datosV === undefined ? '' : `<div id="vol-datos-${v.id}" style="margin:-.4rem 0 .9rem">${_volDatosHTML(v.id, datosV)}</div>`}
       ${v.dispo_habilitada === undefined ? '' : `<label style="display:flex;align-items:center;gap:.55rem;font-size:.76rem;font-weight:600;color:var(--label2);background:var(--surface2);border-radius:var(--r-sm);padding:.5rem .65rem;margin:-.4rem 0 .9rem;cursor:pointer" title="Tras marcarla la primera vez, su disponibilidad queda bloqueada. Actívalo para que pueda cambiarla una vez: al guardarla se vuelve a bloquear sola.">
         <input type="checkbox" ${v.dispo_habilitada ? 'checked' : ''} onchange="habilitarDispoVol('${v.id}', this)" style="width:16px;height:16px;accent-color:var(--navy)">
         🔓 Permitir que cambie su disponibilidad <span style="font-weight:400;color:var(--label3)">(se bloquea al guardarla)</span></label>`}
@@ -8421,6 +8426,50 @@ async function abrirFicha(nombre, id) {
       </div>`;
   } catch(e) {
     body.innerHTML = `<p style="color:var(--red);font-size:.85rem;padding:1rem">Error: ${escH(e.message)}</p>`;
+  }
+}
+
+// ── Datos de contacto y de servicio (20_datos_voluntarios.sql) ──
+const SIRVE_DE = [['A', 'Anciano'], ['SM', 'Siervo ministerial'], ['PR', 'Precursor regular'], ['PA', 'Precursor auxiliar'], ['P', 'Publicador']];
+const _volDatos = {};
+function _volDatosHTML(id, d) {
+  _volDatos[id] = d;
+  const sirve = (d.sirve_de || []).map(c => (SIRVE_DE.find(x => x[0] === c) || [c, c])[1]);
+  const fila = (ico, txt) => `<div style="display:flex;gap:.45rem;align-items:baseline;padding:.12rem 0"><span style="width:1.1rem;text-align:center">${ico}</span><span>${txt}</span></div>`;
+  const vacio = !d.telefono && !d.congregacion && !sirve.length && !(d.idiomas || []).length;
+  return `<div style="font-size:.76rem;color:var(--label2);background:var(--surface2);border-radius:var(--r-sm);padding:.5rem .65rem;position:relative">
+    <button class="btn btn-ghost btn-sm" style="position:absolute;top:.3rem;right:.3rem;padding:.15rem .45rem;font-size:.7rem" onclick="editarDatosVol('${id}')">✏️ Editar</button>
+    ${vacio ? '<div style="color:var(--label3);padding:.12rem 0">Sin teléfono, congregación ni idiomas</div>' : ''}
+    ${d.telefono ? fila('📞', `<a href="tel:${escH(d.telefono.replace(/\s/g, ''))}" style="color:inherit;font-weight:700">${escH(d.telefono)}</a>`) : ''}
+    ${d.congregacion ? fila('🏛️', 'Congregación <b>' + escH(d.congregacion) + '</b>') : ''}
+    ${sirve.length ? fila('🎖️', sirve.map(x => `<span style="display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:999px;padding:.05rem .5rem;margin:0 .2rem .15rem 0;font-size:.7rem">${escH(x)}</span>`).join('')) : ''}
+    ${(d.idiomas || []).length ? fila('🌐', escH(d.idiomas.join(', '))) : ''}
+  </div>`;
+}
+function editarDatosVol(id) {
+  const d = _volDatos[id] || {}, caja = document.getElementById('vol-datos-' + id);
+  const inp = (k, ph, val, tipo) => `<label style="display:grid;gap:.15rem;font-size:.66rem;font-weight:700;color:var(--label3)">${ph.split(' (')[0]}<input class="fc" id="vd-${k}-${id}" type="${tipo || 'text'}" value="${escH(val || '')}" placeholder="${ph}" style="font-size:.76rem;padding:.4rem .6rem;font-weight:400"></label>`;
+  caja.innerHTML = `<div style="font-size:.76rem;background:var(--surface2);border-radius:var(--r-sm);padding:.6rem .65rem;display:grid;gap:.45rem">
+    ${inp('tel', '📞 Teléfono', d.telefono, 'tel')}
+    ${inp('cong', '🏛️ Congregación', d.congregacion)}
+    ${inp('idi', '🌐 Idiomas (separados por comas: Español, Inglés…)', (d.idiomas || []).join(', '))}
+    <div style="font-size:.66rem;font-weight:700;color:var(--label3)">🎖️ Sirve de</div><div style="display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:-.25rem">${SIRVE_DE.map(([c, t]) => `<label style="display:flex;align-items:center;gap:.3rem;cursor:pointer"><input type="checkbox" class="vd-sirve-${id}" value="${c}" ${(d.sirve_de || []).includes(c) ? 'checked' : ''} style="accent-color:var(--navy)">${t}</label>`).join('')}</div>
+    <div style="display:flex;gap:.4rem;justify-content:flex-end">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('vol-datos-${id}').innerHTML=_volDatosHTML('${id}', _volDatos['${id}'])">Cancelar</button>
+      <button class="btn btn-green btn-sm" onclick="guardarDatosVol('${id}')">💾 Guardar</button>
+    </div></div>`;
+}
+async function guardarDatosVol(id) {
+  const val = k => document.getElementById('vd-' + k + '-' + id).value.trim();
+  const idiomas = val('idi').split(',').map(x => x.trim()).filter(Boolean);
+  const sirve = [...document.querySelectorAll('.vd-sirve-' + id + ':checked')].map(c => c.value);
+  const d = { telefono: val('tel') || null, congregacion: val('cong') || null, idiomas: idiomas.length ? idiomas : null, sirve_de: sirve.length ? sirve : null };
+  try {
+    await sbPatch('voluntarios', 'id=eq.' + id, d);
+    document.getElementById('vol-datos-' + id).innerHTML = _volDatosHTML(id, d);
+    toast('Datos guardados ✓', 'ok');
+  } catch (e) {
+    toast('No se pudo guardar: ' + e.message + ' — ¿has ejecutado 20_datos_voluntarios.sql en Supabase?', 'err');
   }
 }
 
