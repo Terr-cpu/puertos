@@ -216,6 +216,39 @@ main>#contenido>.gr-btn.principal{width:100%;margin-bottom:.8rem;padding:.75rem}
 .gr-hero{padding:1.1rem 1.5rem 3.6rem}
 .gr-hero .hero-icon,.gr-hero .hero-line{display:none}
 main.wrap{max-width:900px}
+.gr-vistas{display:flex;gap:.3rem;padding:.25rem;margin-bottom:.6rem;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--sep)}
+.gr-vistas button{flex:1;font:700 .76rem 'Sora',system-ui,sans-serif;border:none;background:none;color:var(--label2);border-radius:11px;padding:.5rem;cursor:pointer}
+.gr-vistas button.on{background:var(--navy);color:#fff}
+.gr-tabla-ayuda{font-size:.7rem;color:var(--label3);margin:-.2rem .1rem .45rem}
+.gr-ft{padding:.85rem .95rem;margin-bottom:.6rem}
+.gr-ft-n{font-weight:800;font-size:.9rem;color:var(--label1)}
+.gr-ft-barra{height:8px;border-radius:999px;background:#f3e3e1;margin:.55rem 0 .3rem;overflow:hidden}
+.gr-ft-barra i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.gr-ft-c{font-size:.72rem;font-weight:700;color:var(--label2)}
+.gr-ft-t{margin-top:.65rem;font-size:.72rem;font-weight:800;color:#b3261e}
+.gr-ft-todos{margin-top:.55rem;font-size:.76rem;font-weight:700;color:var(--green-dark)}
+.gr-ft.ok .gr-ft-barra{background:var(--green-soft)}
+button.gr-chip{font-family:inherit;cursor:pointer}
+.gr-sub{display:flex;gap:.35rem;margin-bottom:.55rem}
+.gr-sub button{flex:1;font:700 .74rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:#fff;color:var(--label2);border-radius:999px;padding:.45rem .3rem;cursor:pointer}
+.gr-sub button.on{background:#e8f1ff;border-color:rgba(0,113,227,.35);color:var(--blue)}
+.gr-hl{padding:.2rem .95rem}
+.gr-h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.15rem .55rem;width:100%;text-align:left;font:inherit;background:none;border:none;border-top:1px solid var(--sep);padding:.7rem 0;cursor:pointer;color:var(--label1)}
+.gr-h:first-child{border-top:none}
+.gr-h-p{width:.6rem;height:.6rem;border-radius:50%;background:#d93a2b}
+.gr-h.ok .gr-h-p{background:var(--green)}
+.gr-h-n{font-weight:700;font-size:.84rem}
+.gr-h-e{font-size:.68rem;font-weight:800;color:#fff;background:#c0392b;border-radius:999px;padding:.15rem .55rem}
+.gr-h.ok .gr-h-e{background:var(--green-soft);color:var(--green-dark)}
+.gr-h-l{grid-column:2/-1;display:flex;flex-direction:column;gap:.1rem;font-size:.72rem;color:#b3261e}
+.gr-h-l span::before{content:'• '}
+.gr-temas-t{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--label3);margin:.1rem .1rem .35rem}
+.gr-temas{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem;margin-bottom:.55rem;scrollbar-width:none}
+.gr-temas::-webkit-scrollbar{display:none}
+.gr-temas button{flex-shrink:0;font:700 .74rem 'Sora',system-ui,sans-serif;border:1px solid var(--sep);background:rgba(255,255,255,.85);color:var(--label2);border-radius:999px;padding:.45rem .8rem;cursor:pointer;white-space:nowrap}
+.gr-temas button.on{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.gr-chips + .gr-det-t{margin-top:1rem}
+.gr-chip.falta{background:#fdf1f0;border-color:rgba(192,57,43,.2);color:#b3261e}
 .gr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.6rem}
 .gr-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;padding:.6rem .7rem;border-radius:14px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.85);box-shadow:var(--shadow-sm);cursor:pointer;font-family:inherit;text-align:left}
 .gr-kpi b{font-size:1.25rem;font-weight:800;line-height:1.1;color:var(--navy)}
@@ -305,7 +338,7 @@ I18N.textos({
     sinPermiso: 'Esta sección es solo para quien ayuda en la coordinación.', errCarga: 'No se ha podido cargar ({e}).',
     falta18: 'Falta activar esta sección: hay que ejecutar 18_formaciones.sql en Supabase.', registradaPor: 'Registrada por {n}',
     llave: 'Tiene llave', anadirA: 'Añadir a una formación', nadaFiltro: 'Nadie con este filtro.',
-    kTotal: 'hermanos', kCon: 'con formación', kSin: 'sin formación', kLlave: 'con llave',
+    kTotal: 'hermanos', kCon: 'con formación', kSin: 'sin formación', kLlave: 'con llave', fTodas: 'Todas', fElige: 'Ver por formación', vLista: '☰ Lista', vTabla: '🎓 Por formación', rDe: '{n} de {t} la han recibido', rFaltan: 'Les falta ({n}):', rTodos: '✓ La han recibido todos los hermanos.', rAyuda: 'Toca un nombre para ver su ficha.', sForm: '🎓 ¿Qué formación?', sHerm: '👤 ¿Qué hermano?', hFalta1: 'Le falta 1', hFaltaN: 'Le faltan {n}', hAlDia: '✓ Al día', sinTemasTabla: 'Aún no hay formaciones registradas.', kRecibida: 'la han recibido', kFalta: 'les falta', pendiente: 'Le falta', faltanTema: 'Aún no la han recibido ({n})', todosTema: '✓ Todos los hermanos la han recibido.', verQuienes: 'Ver en la lista',
     desde: 'En el grupo desde {f}', cerrar: 'Cerrar', nuevaCon: '＋ Nueva formación con él', sinFormLista: 'Sin formación',
   },
   en: {
@@ -327,7 +360,7 @@ I18N.textos({
     sinPermiso: 'This section is only for those who help with coordination.', errCarga: 'Could not load ({e}).',
     falta18: 'This section is not active yet: 18_formaciones.sql must be run in Supabase.', registradaPor: 'Recorded by {n}',
     llave: 'Key holder', anadirA: 'Add to a training', nadaFiltro: 'Nobody with this filter.',
-    kTotal: 'brothers', kCon: 'with training', kSin: 'without training', kLlave: 'key holders',
+    kTotal: 'brothers', kCon: 'with training', kSin: 'without training', kLlave: 'key holders', fTodas: 'All', fElige: 'View by training', vLista: '☰ List', vTabla: '🎓 By training', rDe: '{n} of {t} have received it', rFaltan: 'Still need it ({n}):', rTodos: '✓ Every brother has received it.', rAyuda: 'Tap a name to open their card.', sForm: '🎓 Which training?', sHerm: '👤 Which brother?', hFalta1: '1 pending', hFaltaN: '{n} pending', hAlDia: '✓ Up to date', sinTemasTabla: 'No training recorded yet.', kRecibida: 'have received it', kFalta: 'still need it', pendiente: 'Pending', faltanTema: 'Not received yet ({n})', todosTema: '✓ Every brother has received it.', verQuienes: 'See in the list',
     desde: 'In the group since {f}', cerrar: 'Close', nuevaCon: '＋ New training with him', sinFormLista: 'No training',
   },
 });
@@ -345,7 +378,7 @@ async function api(metodo, ruta, cuerpo, prefer) {
 }
 
 let YO = null;
-const E = { tab: 'hermanos', filtro: 'todos', q: '', abierto: null, verForm: null, editando: null, hermanos: [], formaciones: [], asist: [], error: '' };
+const E = { tab: 'hermanos', vista: 'lista', sub: 'form', filtro: 'todos', tema: null, q: '', abierto: null, verForm: null, editando: null, hermanos: [], formaciones: [], asist: [], error: '' };
 
 async function cargar() {
   try {
@@ -364,6 +397,19 @@ async function cargar() {
 }
 const asistentesDe = id => E.asist.filter(a => a.formacion_id === id).map(a => a.voluntario_id);
 const formacionesDe = vid => E.formaciones.filter(f => E.asist.some(a => a.formacion_id === f.id && a.voluntario_id === vid));
+const claveTema = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+/** Temas distintos (el nombre tal y como se escribió la última vez), del más reciente al más antiguo. */
+function temas() {
+  const m = new Map();
+  E.formaciones.forEach(f => { const k = claveTema(f.tema); if (k && !m.has(k)) m.set(k, f.tema.trim()); });   // vienen ordenadas por fecha desc.
+  return [...m].map(([k, nombre]) => ({ k, nombre }));
+}
+/** Fecha (la más reciente) en que un hermano recibió un tema, o '' si aún no lo ha recibido. */
+function recibioTema(vid, k) {
+  const ids = new Set(E.formaciones.filter(f => claveTema(f.tema) === k).map(f => f.id));
+  const fs = E.formaciones.filter(f => ids.has(f.id) && E.asist.some(a => a.formacion_id === f.id && a.voluntario_id === vid));
+  return fs.length ? String(fs[0].fecha).slice(0, 10) : '';
+}
 const nombreDe = vid => titulo((E.hermanos.find(h => h.id === vid) || {}).nombre || '—');
 
 const ini = n => String(n || '?').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -383,19 +429,61 @@ function pintar() {
 
 // ── Hermanos: contadores que filtran y una línea por hermano ──
 function htmlHermanos() {
+  const vistas = `<div class="gr-vistas">${['lista', 'tabla'].map(v => `<button type="button" data-vista="${v}" class="${E.vista === v ? 'on' : ''}">${T(v === 'lista' ? 'vLista' : 'vTabla')}</button>`).join('')}</div>`;
+  return vistas + (E.vista === 'tabla' ? htmlTabla() : htmlLista());
+}
+
+// ── Vista por formación: una tarjeta por formación con su progreso y a quién le falta ──
+function htmlTabla() {
+  const ts = temas(), tot = E.hermanos.length;
+  if (!ts.length) return `<div class="card"><div class="vacio">🎓<br>${T('sinTemasTabla')}</div></div>`;
+  const sub = `<div class="gr-sub">${['form', 'herm'].map(v => `<button type="button" data-sub="${v}" class="${E.sub === v ? 'on' : ''}">${T(v === 'form' ? 'sForm' : 'sHerm')}</button>`).join('')}</div>`;
+  if (E.sub === 'herm') {
+    const pend = new Map(E.hermanos.map(h => [h.id, ts.filter(t => !recibioTema(h.id, t.k))]));
+    const lista = [...E.hermanos].sort((a, b) => pend.get(b.id).length - pend.get(a.id).length || a.nombre.localeCompare(b.nombre));
+    return sub + `<p class="gr-tabla-ayuda">${T('rAyuda')}</p><div class="card gr-hl">${lista.map(h => {
+      const f = pend.get(h.id), n = f.length;
+      return `<button type="button" class="gr-h${n ? '' : ' ok'}" data-abrir="${h.id}">
+        <span class="gr-h-p"></span><span class="gr-h-n">${escH(titulo(h.nombre))}</span>
+        <span class="gr-h-e">${n ? T(n === 1 ? 'hFalta1' : 'hFaltaN', { n }) : T('hAlDia')}</span>
+        ${n ? `<span class="gr-h-l">${f.map(t => `<span>${escH(t.nombre)}</span>`).join('')}</span>` : ''}</button>`;
+    }).join('')}</div>`;
+  }
+  return sub + `<p class="gr-tabla-ayuda">${T('rAyuda')}</p>` + ts.map(t => {
+    const faltan = E.hermanos.filter(h => !recibioTema(h.id, t.k));
+    const n = tot - faltan.length, pc = tot ? Math.round(n * 100 / tot) : 0;
+    return `<div class="card gr-ft${faltan.length ? '' : ' ok'}">
+      <div class="gr-ft-n">${escH(t.nombre)}</div>
+      <div class="gr-ft-barra"><i style="width:${pc}%"></i></div>
+      <div class="gr-ft-c">${T('rDe', { n, t: tot })}</div>
+      ${faltan.length ? `<div class="gr-ft-t">${T('rFaltan', { n: faltan.length })}</div>
+        <div class="gr-chips">${faltan.map(h => `<button type="button" class="gr-chip falta" data-abrir="${h.id}">${escH(titulo(h.nombre))}</button>`).join('')}</div>`
+      : `<div class="gr-ft-todos">${T('rTodos')}</div>`}
+    </div>`;
+  }).join('');
+}
+
+function htmlLista() {
   const q = E.q.trim().toLowerCase();
-  const con = E.hermanos.filter(h => h.n_formaciones > 0).length, llaves = E.hermanos.filter(h => h.tiene_llave).length;
-  const pasa = h => E.filtro === 'todos' || (E.filtro === 'sin' ? !h.n_formaciones : E.filtro === 'con' ? h.n_formaciones > 0 : h.tiene_llave);
+  // Con una formación elegida, «con» / «sin» se refieren a esa formación
+  const ts = temas();
+  if (E.tema && !ts.some(t => t.k === E.tema)) E.tema = null;
+  const fecha = h => E.tema ? recibioTema(h.id, E.tema) : (h.n_formaciones > 0 ? 'si' : '');
+  const con = E.hermanos.filter(h => fecha(h)).length, llaves = E.hermanos.filter(h => h.tiene_llave).length;
+  const pasa = h => E.filtro === 'todos' || (E.filtro === 'sin' ? !fecha(h) : E.filtro === 'con' ? !!fecha(h) : h.tiene_llave);
   const lista = E.hermanos.filter(h => (!q || h.nombre.toLowerCase().includes(q)) && pasa(h));
   const kpi = (k, n, txt, cls) => `<button type="button" data-filtro="${k}" class="gr-kpi ${cls} ${E.filtro === k ? 'on' : ''}"><b>${n}</b><span>${txt}</span></button>`;
   return `
-    <div class="gr-kpis">${kpi('todos', E.hermanos.length, T('kTotal'), '')}${kpi('con', con, T('kCon'), 'verde')}${kpi('sin', E.hermanos.length - con, T('kSin'), 'ambar')}${kpi('llave', llaves, T('kLlave'), '')}</div>
+    ${ts.length ? `<div class="gr-temas-t">${T('fElige')}</div><div class="gr-temas">${[{ k: '', nombre: T('fTodas') }, ...ts].map(t =>
+      `<button type="button" data-tema="${escH(t.k)}" class="${(E.tema || '') === t.k ? 'on' : ''}">${t.k ? '🎓 ' : ''}${escH(t.nombre)}</button>`).join('')}</div>` : ''}
+    <div class="gr-kpis">${kpi('todos', E.hermanos.length, T('kTotal'), '')}${kpi('con', con, T(E.tema ? 'kRecibida' : 'kCon'), 'verde')}${kpi('sin', E.hermanos.length - con, T(E.tema ? 'kFalta' : 'kSin'), 'ambar')}${kpi('llave', llaves, T('kLlave'), '')}</div>
     <input class="gr-buscar" id="buscar" placeholder="${escH(T('buscar'))}" value="${escH(E.q)}">
     <div class="card gr-rejilla">${lista.length ? lista.map(h => `<button type="button" class="gr-r" data-abrir="${h.id}">
         <span class="gr-av">${ini(h.nombre)}</span>
         <span class="gr-r-t"><b>${escH(titulo(h.nombre))}${h.tiene_llave ? ' <span title="' + escH(T('llave')) + '">🔑</span>' : ''}</b>
           <small>${h.ultimo_turno ? T('ultimoTurno', { f: fmtCorta(h.ultimo_turno) }) : T('nuncaTurno')}</small></span>
-        ${h.ultima_formacion ? `<span class="gr-pill verde">🎓 ${fmtCorta(h.ultima_formacion)}</span>` : `<span class="gr-pill ambar">${T('sinFormLista')}</span>`}
+        ${E.tema ? (fecha(h) ? `<span class="gr-pill verde">✓ ${fmtCorta(fecha(h))}</span>` : `<span class="gr-pill ambar">${T('pendiente')}</span>`)
+          : h.ultima_formacion ? `<span class="gr-pill verde">🎓 ${fmtCorta(h.ultima_formacion)}</span>` : `<span class="gr-pill ambar">${T('sinFormLista')}</span>`}
       </button>`).join('') : `<div class="vacio">${T('nadaFiltro')}</div>`}</div>`;
 }
 
@@ -439,6 +527,12 @@ function pintarHoja() {
       <div><h3>${escH(f.tema)}</h3><small>👥 ${T('asistieron', { n: ids.length })}${f.creado_por ? ' · ' + T('registradaPor', { n: escH(titulo(f.creado_por)) }) : ''}</small></div></div>
     ${f.notas ? `<p class="gr-f-notas">${escH(f.notas)}</p>` : ''}
     <div class="gr-chips">${ids.map(id => `<span class="gr-chip">${escH(nombreDe(id))}</span>`).join('')}</div>
+    ${(() => {
+      const k = claveTema(f.tema), faltan = E.hermanos.filter(h => !recibioTema(h.id, k));
+      return `<div class="gr-det-t">${faltan.length ? T('faltanTema', { n: faltan.length }) : T('todosTema')}</div>
+        ${faltan.length ? `<div class="gr-chips">${faltan.map(h => `<span class="gr-chip falta">${escH(titulo(h.nombre))}</span>`).join('')}</div>
+        <button type="button" class="gr-btn suave ancho" data-ver-tema="${escH(k)}">${T('verQuienes')}</button>` : ''}`;
+    })()}
     <div class="gr-hoja-pie"><button type="button" class="gr-btn rojo" data-borrar="${f.id}">${T('eliminar')}</button>
       <button type="button" class="gr-btn principal" data-editar="${f.id}">${T('editar')}</button></div>`;
 }
@@ -526,6 +620,10 @@ function alPulsar(e) {
   const t = e.target, el = s => t.closest(s);
   if (el('[data-cerrar]')) { if (E.editando) leerFormulario(); E.editando = null; E.abierto = null; E.verForm = null; pintar(); return; }
   if (el('[data-filtro]')) { E.filtro = el('[data-filtro]').dataset.filtro; pintar(); return; }
+  if (el('[data-sub]')) { E.sub = el('[data-sub]').dataset.sub; pintar(); return; }
+  if (el('[data-vista]')) { E.vista = el('[data-vista]').dataset.vista; pintar(); return; }
+  if (el('[data-tema]')) { E.tema = el('[data-tema]').dataset.tema || null; if (E.filtro === 'llave') E.filtro = 'todos'; pintar(); return; }
+  if (el('[data-ver-tema]')) { E.tema = el('[data-ver-tema]').dataset.verTema; E.filtro = 'sin'; E.tab = 'hermanos'; E.verForm = null; pintar(); window.scrollTo(0, 0); return; }
   if (el('[data-abrir]')) { E.abierto = el('[data-abrir]').dataset.abrir; pintar(); return; }
   if (el('[data-ver]')) { E.verForm = Number(el('[data-ver]').dataset.ver); pintar(); return; }
   if (el('[data-nueva-con]')) { abrirFormulario(null, el('[data-nueva-con]').dataset.nuevaCon); return; }
