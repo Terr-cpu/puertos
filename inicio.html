@@ -165,6 +165,16 @@ body{background:radial-gradient(circle at 12% 38%,rgba(0,113,227,.10),transparen
 .atajo{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;padding:.8rem .85rem;border-radius:var(--r-lg);text-decoration:none;color:var(--label1);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.65);box-shadow:var(--shadow-sm);transition:transform .12s;min-width:0}
 .atajo:active{transform:scale(.97)}
 .atajo .ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;margin-bottom:.35rem}
+.atajo .ico{position:relative}
+.atajo .globo{position:absolute;top:-9px;right:-11px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#e5342b;color:#fff;font:800 .74rem/24px 'Sora',system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2.5px #fff,0 3px 8px rgba(229,52,43,.4);animation:globo-entra .35s ease-out}
+.atajo .globo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(229,52,43,.55);animation:globo-pulso 1.8s ease-out .4s infinite}
+.atajo .globo[hidden]{display:none}
+.atajo.con-huecos{background:linear-gradient(135deg,#e9f8ef,#ffffff 70%);border:1.5px solid rgba(26,150,72,.45);box-shadow:0 6px 18px rgba(26,150,72,.18)}
+.atajo.con-huecos .ico{background:var(--green)!important;color:#fff}
+.atajo.con-huecos small{color:var(--green-dark);font-weight:700}
+@keyframes globo-entra{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes globo-pulso{0%{box-shadow:0 0 0 0 rgba(229,52,43,.55)}70%{box-shadow:0 0 0 10px rgba(229,52,43,0)}100%{box-shadow:0 0 0 0 rgba(229,52,43,0)}}
+@media(prefers-reduced-motion:reduce){.atajo .globo,.atajo .globo::after{animation:none}}
 .atajo b{font-size:.8rem;font-weight:700;line-height:1.25}
 .atajo small{font-size:.66rem;color:var(--label3);line-height:1.3}
 .atajo.oscuro{background:linear-gradient(135deg,#0a1628,#0f3060);color:#fff;border-color:transparent}
@@ -224,8 +234,8 @@ details.cuenta[open]>summary::after{transform:rotate(90deg)}
       <span class="ico" style="background:var(--red-soft)">📤</span>
       <b data-t="baja">Comunicar una baja</b><small data-t="bajaSub">No puedo ir a un turno</small>
     </a>
-    <a class="atajo" href="cuadrante.html#apuntar">
-      <span class="ico" style="background:var(--green-soft)">✋</span>
+    <a class="atajo" id="atajo-apuntar" href="cuadrante.html#apuntar">
+      <span class="ico" style="background:var(--green-soft)">✋<i class="globo" id="globo-huecos" hidden></i></span>
       <b data-t="apuntarme">Apuntarme a turnos</b><small data-t="apuntarmeSub">Ver dónde faltan voluntarios</small>
     </a>
     <a class="atajo" href="disponibilidad-bloques.html">
@@ -279,7 +289,7 @@ I18N.textos({
     _titulo: 'Predicación Puerto de Sevilla · Voluntarios',
     sub: 'Predicación Puerto de Sevilla · Voluntarios', hola: 'Hola', holaNombre: 'Hola, {nombre}',
     baja: 'Comunicar una baja', bajaSub: 'No puedo ir a un turno',
-    apuntarme: 'Apuntarme a turnos', apuntarmeSub: 'Ver dónde faltan voluntarios',
+    apuntarme: 'Apuntarme a turnos', globo1: '1 turno con huecos', globoN: '{n} turnos con huecos', apuntarmeSub: 'Ver dónde faltan voluntarios',
     dispo: 'Mi disponibilidad', dispoSub: 'Qué días y horas puedo',
     verCuadrante: 'Ver el cuadrante del mes', verCuadranteSub: 'Todos los turnos, quién va y dónde faltan voluntarios',
     verGrupo: 'Hermanos y formaciones', verGrupoSub: 'El grupo y las formaciones que se han dado',
@@ -298,7 +308,7 @@ I18N.textos({
     _titulo: 'Seville Port Witnessing · Volunteers',
     sub: 'Seville Port Witnessing · Volunteers', hola: 'Hi', holaNombre: 'Hi, {nombre}',
     baja: 'Report an absence', bajaSub: 'I can’t make a shift',
-    apuntarme: 'Sign up for shifts', apuntarmeSub: 'See where volunteers are needed',
+    apuntarme: 'Sign up for shifts', globo1: '1 shift with free spots', globoN: '{n} shifts with free spots', apuntarmeSub: 'See where volunteers are needed',
     dispo: 'My availability', dispoSub: 'Days and times I can do',
     verCuadrante: 'See the monthly rota', verCuadranteSub: 'All shifts, who is going and where volunteers are needed',
     verGrupo: 'Brothers and training', verGrupoSub: 'The group and the training given',
@@ -581,7 +591,9 @@ cargarTurnos = async function () {
     const misBajasPas = await sbGet('bajas', 'voluntario_id=eq.' + me + '&fecha=gte.' + mes + '&fecha=lt.' + hoy + '&activa=eq.true&select=fecha,rango').catch(() => []);
     const conBajaPas = new Set(misBajasPas.map(b => k(b.fecha, b.rango)));
     const hechos = misPasados.filter(h => !conBajaPas.has(k(h.fecha, h.rango)));
-    EXTRA = { barcos, muelles, necesitan, hechosMes: hechos.filter(h => h.fecha >= mes).length, ultimo: hechos[0]?.fecha || '' };
+    // Turnos con huecos (para el globo de «Apuntarme»): días visibles del calendario, sin anular, sin ti y con menos de 4
+    const conHueco = lista.filter(x => !x.yo && !x.anulado && barcos.has(x.fecha) && x.fecha >= hoy && x.van.length < 4).length;
+    EXTRA = { barcos, muelles, necesitan, conHueco, hechosMes: hechos.filter(h => h.fecha >= mes).length, ultimo: hechos[0]?.fecha || '' };
     DATOS = { mios, hoy, me };
   } catch (e) {
     DATOS = { error: 'errTurnos', detalle: e.message };
@@ -743,6 +755,17 @@ pintarTurnos = function () {
 };
 
 function pintarExtra() {
+  const globo = document.getElementById('globo-huecos');
+  if (globo) {
+    const n = EXTRA && DATOS && !DATOS.error ? EXTRA.conHueco || 0 : 0;
+    globo.hidden = !n;
+    globo.textContent = n > 99 ? '99+' : n;
+    globo.title = I18N.t(n === 1 ? 'globo1' : 'globoN', { n });
+    // El acceso entero se resalta y su subtítulo dice cuántos turnos tienen huecos
+    const at = document.getElementById('atajo-apuntar'), sub = at?.querySelector('small');
+    if (at) at.classList.toggle('con-huecos', !!n);
+    if (sub) sub.textContent = n ? I18N.t(n === 1 ? 'globo1' : 'globoN', { n }) : I18N.t('apuntarmeSub');
+  }
   const T = I18N.t;
   const nec = document.getElementById('necesitan'), act = document.getElementById('actividad');
   if (!EXTRA || !DATOS || DATOS.error) { nec.parentNode.hidden = true; act.parentNode.hidden = true; return; }
